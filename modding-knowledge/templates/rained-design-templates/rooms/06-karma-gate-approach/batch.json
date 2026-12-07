@@ -1,0 +1,79 @@
+[
+  { "op": "set_properties", "defaultMaterial": "Concrete", "tileSeed": 301 },
+  { "op": "set_light", "hasSunlight": true, "lightAngle": 140, "lightDistance": 2.2 },
+  { "op": "set_water", "hasWater": true, "waterLevel": 3, "isWaterInFront": true },
+
+  { "op": "carve_rect", "x1": 20, "y1": 3, "x2": 45, "y2": 14, "layers": [1, 2] },
+  { "op": "carve_rect", "x1": 17, "y1": 14, "x2": 52, "y2": 29, "layers": [1] },
+  { "op": "carve_rect", "x1": 35, "y1": 29, "x2": 53, "y2": 34, "layers": [1] },
+  { "op": "carve_rect", "x1": 52, "y1": 12, "x2": 82, "y2": 29, "layers": [1] },
+
+  { "op": "fill_rect", "x1": 17, "y1": 29, "x2": 34, "y2": 35, "layers": [1], "geo": "solid", "material": "RainStone" },
+  { "op": "fill_rect", "x1": 54, "y1": 29, "x2": 82, "y2": 35, "layers": [1], "geo": "solid", "material": "BigMetal" },
+  { "op": "fill_rect", "x1": 56, "y1": 10, "x2": 82, "y2": 15, "layers": [1], "geo": "solid", "material": "BigMetal" },
+  { "op": "fill_rect", "x1": 68, "y1": 15, "x2": 82, "y2": 18, "layers": [1], "geo": "solid", "material": "Steel" },
+  { "op": "fill_rect", "x1": 43, "y1": 31, "x2": 46, "y2": 34, "layers": [1], "geo": "solid", "material": "Concrete" },
+
+  { "op": "set_cell", "x": 46, "y": 13, "layer": 1, "geo": "slope_left_down" },
+  { "op": "set_cell", "x": 56, "y": 15, "layer": 1, "geo": "slope_left_down" },
+  { "op": "set_cell", "x": 68, "y": 18, "layer": 1, "geo": "slope_left_down" },
+  { "op": "set_cell", "x": 35, "y": 29, "layer": 1, "geo": "slope_right_up" },
+  { "op": "set_cell", "x": 35, "y": 30, "layer": 1, "geo": "solid", "material": "RainStone" },
+  { "op": "set_cell", "x": 35, "y": 31, "layer": 1, "geo": "solid", "material": "RainStone" },
+  { "op": "set_cell", "x": 35, "y": 32, "layer": 1, "geo": "solid", "material": "RainStone" },
+  { "op": "set_cell", "x": 35, "y": 33, "layer": 1, "geo": "solid", "material": "RainStone" },
+  { "op": "set_cell", "x": 35, "y": 34, "layer": 1, "geo": "solid", "material": "RainStone" },
+  { "op": "set_cell", "x": 53, "y": 29, "layer": 1, "geo": "slope_left_up" },
+  { "op": "set_cell", "x": 53, "y": 30, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 53, "y": 31, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 53, "y": 32, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 53, "y": 33, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 53, "y": 34, "layer": 1, "geo": "solid", "material": "BigMetal" },
+
+  { "op": "fill_rect", "x1": 36, "y1": 29, "x2": 52, "y2": 29, "layers": [1], "geo": "platform" },
+  { "op": "fill_rect", "x1": 24, "y1": 22, "x2": 33, "y2": 22, "layers": [1], "geo": "platform" },
+  { "op": "add_beam", "x1": 33, "y1": 15, "x2": 33, "y2": 28, "layer": 1 },
+  { "op": "add_beam", "x1": 57, "y1": 16, "x2": 57, "y2": 28, "layer": 1 },
+  { "op": "add_beam", "x1": 35, "y1": 19, "x2": 55, "y2": 19, "layer": 1 },
+  { "op": "set_cell", "x": 45, "y": 28, "layer": 1, "addObjects": ["rock"] },
+
+  { "op": "carve_rect", "x1": 20, "y1": 14, "x2": 50, "y2": 28, "layers": [2] },
+  { "op": "carve_rect", "x1": 55, "y1": 16, "x2": 66, "y2": 28, "layers": [2] },
+  { "op": "carve_rect", "x1": 71, "y1": 19, "x2": 80, "y2": 28, "layers": [2] },
+  { "op": "fill_rect", "x1": 51, "y1": 12, "x2": 54, "y2": 35, "layers": [2], "geo": "solid", "material": "BigMetal" },
+  { "op": "fill_rect", "x1": 67, "y1": 15, "x2": 70, "y2": 35, "layers": [2], "geo": "solid", "material": "Steel" },
+
+  { "op": "fill_rect", "x1": 31, "y1": 11, "x2": 34, "y2": 36, "layers": [3], "geo": "solid", "material": "Scaffolding" },
+  { "op": "fill_rect", "x1": 60, "y1": 10, "x2": 64, "y2": 36, "layers": [3], "geo": "solid", "material": "BigMetal" },
+  { "op": "fill_rect", "x1": 74, "y1": 10, "x2": 78, "y2": 36, "layers": [3], "geo": "solid", "material": "BigMetal" },
+
+  { "op": "build_shortcut", "entranceX": 16, "entranceY": 27, "openSide": "right", "endpointType": "entrance", "length": 3 },
+  { "op": "build_shortcut", "entranceX": 83, "entranceY": 27, "openSide": "left", "endpointType": "entrance", "length": 3 },
+
+  { "op": "place_tile", "tileName": "GatePillar", "x": 52, "y": 23, "layer": 2, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "GatePillar", "x": 68, "y": 24, "layer": 2, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Gate Scaffolding Lamp", "x": 61, "y": 21, "layer": 1, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Gate Scaffolding", "x": 75, "y": 23, "layer": 1, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Big Metal Marked", "x": 60, "y": 31, "layer": 1, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Big Metal", "x": 74, "y": 31, "layer": 1, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Big3DTile", "x": 22, "y": 31, "layer": 1, "mode": "geometry" },
+
+  { "op": "add_prop", "name": "Large Chain", "x": 45, "y": 17, "width": 10, "height": 2, "rotationDeg": 90, "depthOffset": 10, "renderOrder": 1, "seed": 601 },
+  { "op": "add_prop", "name": "Wire", "x": 64, "y": 19, "width": 16, "height": 2, "depthOffset": 6, "renderOrder": 2, "seed": 602 },
+  { "op": "add_prop", "name": "RustA", "x": 56, "y": 25, "width": 4, "height": 10, "depthOffset": 5, "renderOrder": 3, "seed": 603 },
+  { "op": "add_prop", "name": "AlienPlant", "x": 25, "y": 26, "width": 4, "height": 8, "depthOffset": 8, "renderOrder": 2, "seed": 604 },
+
+  { "op": "add_effect", "name": "Root Grass", "layer": "1:st and 2:nd", "plantColor": "Color2", "seed": 701 },
+  { "op": "paint_effect_rect", "effectIndex": 0, "x1": 17, "y1": 27, "x2": 36, "y2": 31, "value": 80 },
+
+  { "op": "add_effect", "name": "Rust", "layer": "All", "seed": 702 },
+  { "op": "paint_effect_rect", "effectIndex": 1, "x1": 51, "y1": 12, "x2": 83, "y2": 35, "value": 55 },
+
+  { "op": "add_effect", "name": "Rubble", "layer": "1", "seed": 703 },
+  { "op": "paint_effect_rect", "effectIndex": 2, "x1": 54, "y1": 28, "x2": 82, "y2": 31, "value": 40 },
+
+  { "op": "remove_camera", "index": 1 },
+  { "op": "remove_camera", "index": 0 },
+  { "op": "add_camera", "x": 1, "y": 1 },
+  { "op": "add_camera", "x": 29, "y": 1 }
+]

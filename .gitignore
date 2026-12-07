@@ -1,0 +1,46 @@
+# === Core Game, Editor Binaries & Nested Upstream Repo (Never Track) ===
+/Rain World/
+/rained/
+/rained_v2.5.1_win-x64/
+/Data/
+
+# === Game Repack Launcher Files & Logs ===
+/AnkerGames*.url
+/Read Me.txt
+/Run Me!.bat
+/launcher.log
+
+# === Downloaded Reference Workshop Mods & Tutorial Media ===
+/Rain World Modding Tutorials*/
+/Rain_Garden/
+/Raincord_100k_Gallery_Region/
+/Metastasis/
+/Kiwis_Creatures/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.zip
+*.7z
+*.rar
+
+# === Intermediate Drizzle Render Scratch (Final Output Lives in mod/) ===
+my-mods/*/rendered/
+
+# === C# / Node Build Artifacts, Temp & IDE / OS Files ===
+**/bin/
+!/rained-mcp/bin/
+**/obj/
+node_modules/
+*.pdb
+*.user
+*.suo
+*.log
+*.tmp
+*.bak
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

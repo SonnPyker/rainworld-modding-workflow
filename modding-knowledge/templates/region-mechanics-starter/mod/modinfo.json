@@ -1,0 +1,22 @@
+{
+  "id": "author.region_mechanics_starter",
+  "name": "Region Mechanics Starter",
+  "version": "1.0.0",
+  "target_game_version": "v1.11.8",
+  "authors": "YourName",
+  "description": "Standalone region-mechanics starter: zero-POM custom PlacedObject + DevTools handle, RoomSpecificScript, region-scoped cosmetics, and custom SoundID.",
+  "requirements": [],
+  "requirements_names": [],
+  "priorities": [
+    "moreslugcats",
+    "watcher"
+  ],
+  "tags": [
+    "Code",
+    "Regions",
+    "Base",
+    "Downpour",
+    "Watcher"
+  ],
+  "checksum_override_version": false
+}

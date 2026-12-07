@@ -1,0 +1,21 @@
+Palette: 6
+batDepleteCyclesMin: 2
+batDepleteCyclesMax: 7
+batDepleteCyclesMaxIfLessThanTwoLeft: 3
+batDepleteCyclesMaxIfLessThanFiveLeft: 4
+batsPerActiveSwarmRoom: 6
+overseersSpawnChance: 0.65
+overseersMin: 0
+overseersMax: 3
+playerGuideOverseerSpawnChance: 0.6
+Subregion: Grand Rotunda
+Subregion: West Cloister
+Subregion: East Archive
+Subregion: Crown Belvedere
+Room Setting Templates: GalleryInside, GalleryOutside
+safariStartRoom: HG_S01
+Room_Attr: GATE_CC_HG: Vulture-Forbidden,Scavenger-Forbidden,KingVulture-Forbidden,
+Room_Attr: HG_HUB: Vulture-Forbidden,WhiteLizard-Avoid,
+Room_Attr: HG_S01: PinkLizard-Forbidden,YellowLizard-Forbidden,WhiteLizard-Forbidden,
+Room_Attr: HG_S02: PinkLizard-Forbidden,YellowLizard-Forbidden,WhiteLizard-Forbidden,
+Room_Attr: HG_SCAV: Scavenger-Like,

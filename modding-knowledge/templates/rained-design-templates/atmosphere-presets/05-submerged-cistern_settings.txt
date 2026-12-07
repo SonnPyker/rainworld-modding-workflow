@@ -1,0 +1,20 @@
+Template: NONE
+DangerType: Flood
+CeilingDrips: 0.85
+RainIntensity: 0.65
+RumbleIntensity: 0.55
+WaveSpeed: 0.65
+WaveLength: 0.8
+WaveAmplitude: 0.16
+SecondWaveLength: 0.24
+SecondWaveAmplitude: 0.08
+Clouds: 0
+Grime: 0.38
+BkgDroneVolume: 0.38
+Palette: 14
+EffectColorA: 0
+EffectColorB: 3
+Effects: Darkness-0.25-20-20, Fog-0.35-30-30, WaterViscosity-0.12-40-40, 
+PlacedObjects: LightSource><520><410><0.48~EffectColor1~95~125~50~86.60254~0~1~None~0~0, 
+AmbientSounds: OMNI><SO_WAT-LilDrips.ogg><640><480><0.42><1, SPOT><SO_WAT-OpenFlow.ogg><720><240><0.35><1><660><120><-70><-45><0><0.2, 
+FadePalette: 9, 0.28

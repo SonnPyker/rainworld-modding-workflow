@@ -1,0 +1,26 @@
+Palette: 9
+corruptionEffectColor: 1, 0, 0
+corruptionEyeColor: 1, 0, 0
+batDepleteCyclesMin: 1
+batDepleteCyclesMax: 5
+batDepleteCyclesMaxIfLessThanTwoLeft: 2
+batDepleteCyclesMaxIfLessThanFiveLeft: 3
+batsPerActiveSwarmRoom: 6
+overseersSpawnChance: 0.35
+overseersMin: 0
+overseersMax: 2
+playerGuideOverseerSpawnChance: 0.25
+kelpColor: 0.3, 0.85, 0.8
+waterColorOverride: 0.18, 0.52, 0.62
+Subregion: Upper Canopy
+Subregion: Sump Shafts
+Subregion: Visceral Underbelly
+Room Setting Templates: Canopy, Underbelly
+safariStartRoom: VL_S01
+Room_Attr: GATE_SU_VL: Vulture-Forbidden,KingVulture-Forbidden,
+Room_Attr: GATE_VL_GW: Vulture-Forbidden,KingVulture-Forbidden,
+Room_Attr: VL_S01: GreenLizard-Forbidden,PinkLizard-Forbidden,WhiteLizard-Forbidden,
+Room_Attr: VL_S02: GreenLizard-Forbidden,PinkLizard-Forbidden,WhiteLizard-Forbidden,
+Room_Attr: VL_S03: BlackLizard-Forbidden,BigSpider-Forbidden,SpitterSpider-Forbidden,
+Room_Attr: VL_L01: BlackLizard-Like,BigSpider-Like,
+Room_Attr: VL_L02: SpitterSpider-Like,Centipede-Like,

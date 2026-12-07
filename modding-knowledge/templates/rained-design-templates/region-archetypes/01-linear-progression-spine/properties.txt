@@ -1,0 +1,20 @@
+Palette: 13
+batDepleteCyclesMin: 2
+batDepleteCyclesMax: 6
+batDepleteCyclesMaxIfLessThanTwoLeft: 3
+batDepleteCyclesMaxIfLessThanFiveLeft: 4
+batsPerActiveSwarmRoom: 7
+overseersSpawnChance: 0.75
+overseersMin: 0
+overseersMax: 3
+playerGuideOverseerSpawnChance: 0.8
+Subregion: Verdant Causeway
+Subregion: Upper Viaduct
+Room Setting Templates: Outside, Inside
+safariStartRoom: LS_S01
+Room_Attr: GATE_SU_LS: Vulture-Forbidden,KingVulture-Forbidden,
+Room_Attr: GATE_LS_HI: Vulture-Forbidden,KingVulture-Forbidden,
+Room_Attr: LS_S01: PinkLizard-Forbidden,GreenLizard-Forbidden,BlueLizard-Forbidden,WhiteLizard-Forbidden,
+Room_Attr: LS_S02: PinkLizard-Forbidden,GreenLizard-Forbidden,BlueLizard-Forbidden,WhiteLizard-Forbidden,
+Room_Attr: LS_A02: GreenLizard-Like,CicadaA-Like,CicadaB-Like,
+Room_Attr: LS_V01: WhiteLizard-Like,CyanLizard-Like,

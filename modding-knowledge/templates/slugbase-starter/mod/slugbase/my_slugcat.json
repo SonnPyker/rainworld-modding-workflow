@@ -1,0 +1,57 @@
+{
+  "id": "MyCustomSlugcat",
+  "name": "The Wanderer",
+  "description": "A nimble custom slugcat.<LINE>Edit this JSON live — SlugBase hot-reloads on save!",
+  "features": {
+    "color": "6C8EAD",
+    "custom_colors": [
+      { "name": "Body", "story": "6C8EAD" },
+      { "name": "Eyes", "story": "101820", "arena": [ "101820", "FFFFFF", "FFE066", "FF8080" ] }
+    ],
+
+    "weight": [ 0.95, 0.75 ],
+    "walk_speed": [ 1.15, 0.95 ],
+    "climb_speed": [ 1.1, 0.9 ],
+    "tunnel_speed": [ 1.1, 0.9 ],
+    "crouch_stealth": [ 1.1, 1.0 ],
+    "throw_skill": [ 1, 0 ],
+    "lung_capacity": [ 1.15, 1.0 ],
+    "loudness": [ 0.9, 1.0 ],
+
+    "auto_grab_batflies": true,
+    "back_spear": false,
+    "can_maul": false,
+
+    "food_min": 4,
+    "food_max": 7,
+    "diet": {
+      "base": "White",
+      "corpses": 0.25,
+      "plants": 1.0,
+      "overrides": {
+        "DangleFruit": 1.0
+      }
+    },
+
+    "alignments": {
+      "Lizards": { "like": 0.0, "strength": 0.2 },
+      "Scavengers": { "like": 0.15, "strength": 0.25 }
+    },
+
+    "world_state": [ "White" ],
+    "timeline_after": [ "White" ],
+    "start_room": [ "SU_C04" ],
+    "karma": 0,
+    "karma_cap": 4,
+    "the_mark": false,
+    "the_glow": false,
+    "guide_overseer": 1,
+    "has_dreams": true,
+    "use_default_dreams": true,
+    "select_menu_scene": "Slugcat_White",
+    "sleep_scene": "Sleep_White",
+
+    "myslugcat/dash_impulse": 10.5,
+    "myslugcat/calm_lizards": 0.35
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "author.my_rainworld_mod",
+  "name": "My Rain World Mod",
+  "version": "1.0.0",
+  "target_game_version": "v1.11.8",
+  "authors": "YourName",
+  "description": "BepInEx C# plugin starter with On.* hooks, IL.* hooks, and Remix OptionInterface.",
+  "requirements": [],
+  "requirements_names": [],
+  "tags": [
+    "Code",
+    "Base",
+    "Downpour",
+    "Watcher"
+  ],
+  "checksum_override_version": false
+}

@@ -1,0 +1,7 @@
+# Preserve exact CR (\r) line endings required by Rained / Drizzle level project .txt files
+my-mods/**/work/*.txt -text
+*.rwlz binary
+*.png binary
+*.ogg binary
+*.wav binary
+*.dll binary

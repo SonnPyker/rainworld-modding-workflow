@@ -1,0 +1,25 @@
+CONDITIONAL LINKS
+// Optional per-slugcat / per-timeline room & connection overrides:
+// Red : XX_A01 : XX_A02 : XX_A02R
+// Red : EXCLUSIVEROOM : XX_A02R
+// Red : HIDEROOM : XX_A02
+END CONDITIONAL LINKS
+
+ROOMS
+GATE_XX_SU : XX_A01, DISCONNECTED : GATE
+XX_A01 : GATE_XX_SU, XX_S01, XX_A02
+XX_S01 : XX_A01 : SHELTER
+XX_A02 : XX_A01 : SWARMROOM
+END ROOMS
+
+CREATURES
+// Format: ROOM : <denIndex>-<CreatureType>[-<count>][-{tags}], ...
+// Use (White,Yellow) or (X-Red) prefix for campaign-specific spawns.
+OFFSCREEN : 0-Vulture-1
+XX_A02 : 2-Pink, 3-Green-1
+LINEAGE : XX_A01 : 3 : Pink-0.3, Blue-0.5, Cyan-0
+END CREATURES
+
+BAT MIGRATION BLOCKAGES
+XX_S01
+END BAT MIGRATION BLOCKAGES

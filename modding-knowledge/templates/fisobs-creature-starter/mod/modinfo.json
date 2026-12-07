@@ -1,0 +1,22 @@
+{
+  "id": "author.my_fisobs_mod",
+  "name": "My Fisobs Creature & Item",
+  "version": "1.0.0",
+  "target_game_version": "v1.11.8",
+  "authors": "YourName",
+  "description": "Custom creature (Critob + AI + GraphicsModule) and custom item (Fisob) starter built on Fisobs.",
+  "requirements": [
+    "fisobs"
+  ],
+  "requirements_names": [
+    "Fisobs"
+  ],
+  "tags": [
+    "Creatures",
+    "Items",
+    "Base",
+    "Downpour",
+    "Watcher"
+  ],
+  "checksum_override_version": false
+}

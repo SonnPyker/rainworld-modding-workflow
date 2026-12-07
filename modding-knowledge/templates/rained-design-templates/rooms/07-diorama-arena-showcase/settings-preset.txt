@@ -1,0 +1,11 @@
+Palette: 0
+FadePalette: 18, 0.28
+RainIntensity: 0.45
+RumbleIntensity: 0.22
+CeilingDrips: 0.35
+Clouds: 0.24
+Grime: 0.20
+WetTerrain: 1
+WaterReflectionAlpha: 0.55
+Effects: LightBeam-0.20, Flies-0.14, Fog-0.36, LightBurn-0.12
+PlacedObjects: LightBeam><580><780><260~-460~0.75~0.35~0~0, LightBeam><940><760><180~-400~0.65~0.30~0~0, CustomDecal><700><180><-180~-60~180~-60~180~80~-180~80~0.22~0.18~0.14~0.10~0.1~0.4~dirtywaterline~0.5~0.5, MultiplayerItem><300><370><Spear~17.32~-10~0.5, MultiplayerItem><1100><410><Spear~17.32~-10~0.5, MultiplayerItem><710><560><Spear~17.32~-10~0.5, MultiplayerItem><540><280><Rock~17.32~-10~0.5, MultiplayerItem><880><280><Rock~17.32~-10~0.5

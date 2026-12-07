@@ -1,0 +1,21 @@
+{
+  "id": "author.my_slugcat",
+  "name": "My Custom Slugcat",
+  "version": "1.0.0",
+  "target_game_version": "v1.11.8",
+  "authors": "YourName",
+  "description": "Custom Slugcat starter built on SlugBase (JSON + optional C# custom features).",
+  "requirements": [
+    "slime-cubed.slugbase"
+  ],
+  "requirements_names": [
+    "SlugBase"
+  ],
+  "tags": [
+    "Custom Slugcat",
+    "Base",
+    "Downpour",
+    "Watcher"
+  ],
+  "checksum_override_version": false
+}

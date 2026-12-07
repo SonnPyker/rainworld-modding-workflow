@@ -1,0 +1,15 @@
+Template: NONE
+DangerType: Rain
+CeilingDrips: 0.1
+RainIntensity: 0.95
+RumbleIntensity: 0.42
+Clouds: 0.75
+Grime: 0.18
+BkgDroneVolume: 0.4
+Palette: 6
+EffectColorA: 10
+EffectColorB: 2
+Effects: Fog-0.24-20-20, SkyBloom-0.35-30-30, AboveCloudsView-1-40-40, 
+PlacedObjects: LightSource><680><580><0.72~White~-120~140~50~86.60254~0~0~None~0~0, 
+AmbientSounds: OMNI><AM_ENV-NatWind.ogg><715><560><0.52><1, OMNI><AM_ENV-LightWind.ogg><710><490><0.38><1, 
+FadePalette: 15, 0.24

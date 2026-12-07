@@ -1,0 +1,7 @@
+GATE_XX_SU: -200><0><-200><0><1><
+XX_A01: 0><0><0><0><1><Example Subregion
+XX_S01: 0><120><0><120><1><
+XX_A02: 220><0><220><0><1><Example Subregion
+Connection: GATE_XX_SU,XX_A01,40,15,4,15,0,2
+Connection: XX_A01,XX_S01,24,32,12,4,1,3
+Connection: XX_A01,XX_A02,44,15,4,15,0,2

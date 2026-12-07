@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "rained": {
+      "command": "node",
+      "args": [
+        "d:/Game/Rain-World-AnkerGames/rained-mcp/bin/rained-mcp.js"
+      ],
+      "env": {
+        "RAINED_DIR": "d:/Game/Rain-World-AnkerGames/rained_v2.5.1_win-x64"
+      }
+    }
+  }
+}

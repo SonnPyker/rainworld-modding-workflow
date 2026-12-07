@@ -1,0 +1,97 @@
+[
+  { "op": "set_properties", "defaultMaterial": "BigMetal", "tileSeed": 333 },
+  { "op": "set_light", "hasSunlight": false, "lightAngle": 180, "lightDistance": 1.0 },
+  { "op": "set_water", "hasWater": true, "waterLevel": 5, "isWaterInFront": true },
+
+  { "op": "carve_rect", "x1": 17, "y1": 15, "x2": 36, "y2": 29, "layers": [1] },
+  { "op": "carve_rect", "x1": 35, "y1": 19, "x2": 58, "y2": 34, "layers": [1] },
+  { "op": "carve_rect", "x1": 57, "y1": 10, "x2": 75, "y2": 30, "layers": [1] },
+  { "op": "carve_rect", "x1": 74, "y1": 17, "x2": 82, "y2": 27, "layers": [1] },
+
+  { "op": "carve_rect", "x1": 37, "y1": 13, "x2": 56, "y2": 15, "layers": [1] },
+  { "op": "carve_rect", "x1": 35, "y1": 14, "x2": 37, "y2": 18, "layers": [1] },
+  { "op": "carve_rect", "x1": 55, "y1": 14, "x2": 57, "y2": 18, "layers": [1] },
+
+  { "op": "fill_rect", "x1": 40, "y1": 17, "x2": 53, "y2": 20, "layers": [1], "geo": "solid", "material": "Dense Pipes" },
+  { "op": "fill_rect", "x1": 24, "y1": 30, "x2": 34, "y2": 34, "layers": [1], "geo": "solid", "material": "Trash" },
+  { "op": "fill_rect", "x1": 45, "y1": 31, "x2": 49, "y2": 34, "layers": [1], "geo": "solid", "material": "BigMetal" },
+
+  { "op": "set_cell", "x": 40, "y": 20, "layer": 1, "geo": "slope_left_down" },
+  { "op": "set_cell", "x": 53, "y": 20, "layer": 1, "geo": "slope_right_down" },
+  { "op": "set_cell", "x": 57, "y": 10, "layer": 1, "geo": "slope_right_down" },
+  { "op": "set_cell", "x": 75, "y": 10, "layer": 1, "geo": "slope_left_down" },
+  { "op": "set_cell", "x": 35, "y": 30, "layer": 1, "geo": "slope_right_up" },
+  { "op": "set_cell", "x": 35, "y": 31, "layer": 1, "geo": "solid", "material": "Trash" },
+  { "op": "set_cell", "x": 35, "y": 32, "layer": 1, "geo": "solid", "material": "Trash" },
+  { "op": "set_cell", "x": 35, "y": 33, "layer": 1, "geo": "solid", "material": "Trash" },
+  { "op": "set_cell", "x": 35, "y": 34, "layer": 1, "geo": "solid", "material": "Trash" },
+  { "op": "set_cell", "x": 44, "y": 31, "layer": 1, "geo": "slope_left_up" },
+  { "op": "set_cell", "x": 44, "y": 32, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 44, "y": 33, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 44, "y": 34, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 50, "y": 31, "layer": 1, "geo": "slope_right_up" },
+  { "op": "set_cell", "x": 50, "y": 32, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 50, "y": 33, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 50, "y": 34, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 58, "y": 31, "layer": 1, "geo": "slope_left_up" },
+  { "op": "set_cell", "x": 58, "y": 32, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 58, "y": 33, "layer": 1, "geo": "solid", "material": "BigMetal" },
+  { "op": "set_cell", "x": 58, "y": 34, "layer": 1, "geo": "solid", "material": "BigMetal" },
+
+  { "op": "fill_rect", "x1": 37, "y1": 26, "x2": 44, "y2": 26, "layers": [1], "geo": "platform" },
+  { "op": "fill_rect", "x1": 50, "y1": 25, "x2": 58, "y2": 25, "layers": [1], "geo": "platform" },
+  { "op": "fill_rect", "x1": 62, "y1": 22, "x2": 72, "y2": 22, "layers": [1], "geo": "platform" },
+  { "op": "add_beam", "x1": 33, "y1": 16, "x2": 33, "y2": 29, "layer": 1 },
+  { "op": "add_beam", "x1": 47, "y1": 21, "x2": 47, "y2": 30, "layer": 1 },
+  { "op": "add_beam", "x1": 60, "y1": 12, "x2": 60, "y2": 30, "layer": 1 },
+  { "op": "add_beam", "x1": 65, "y1": 17, "x2": 74, "y2": 17, "layer": 1 },
+  { "op": "set_cell", "x": 42, "y": 21, "layer": 1, "addObjects": ["waterfall"] },
+  { "op": "set_cell", "x": 20, "y": 29, "layer": 1, "addObjects": ["spear"] },
+
+  { "op": "carve_rect", "x1": 20, "y1": 16, "x2": 33, "y2": 26, "layers": [2] },
+  { "op": "carve_rect", "x1": 39, "y1": 22, "x2": 55, "y2": 32, "layers": [2] },
+  { "op": "carve_rect", "x1": 60, "y1": 13, "x2": 73, "y2": 28, "layers": [2] },
+  { "op": "fill_rect", "x1": 25, "y1": 12, "x2": 28, "y2": 35, "layers": [3], "geo": "solid", "material": "Dense Pipes" },
+  { "op": "fill_rect", "x1": 46, "y1": 12, "x2": 49, "y2": 36, "layers": [3], "geo": "solid", "material": "Scaffolding" },
+  { "op": "fill_rect", "x1": 66, "y1": 9, "x2": 69, "y2": 35, "layers": [3], "geo": "solid", "material": "Dense Pipes" },
+  { "op": "fill_rect", "x1": 18, "y1": 24, "x2": 80, "y2": 25, "layers": [3], "geo": "solid", "material": "Small Pipes" },
+
+  { "op": "build_shortcut", "entranceX": 83, "entranceY": 24, "openSide": "left", "endpointType": "entrance", "length": 3 },
+  { "op": "build_shortcut", "entranceX": 16, "entranceY": 26, "openSide": "right", "endpointType": "entrance", "length": 3 },
+  { "op": "build_shortcut", "entranceX": 66, "entranceY": 9, "openSide": "down", "endpointType": "creature_den", "length": 3 },
+  { "op": "build_shortcut", "entranceX": 29, "entranceY": 30, "openSide": "up", "endpointType": "creature_den", "length": 3 },
+
+  { "op": "place_tile", "tileName": "Exhaust Vent Open", "x": 66, "y": 18, "layer": 2, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Big Metal Marked", "x": 78, "y": 30, "layer": 1, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Dyson Fan", "x": 22, "y": 20, "layer": 2, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Round Exhaust Closed", "x": 47, "y": 18, "layer": 1, "mode": "geometry" },
+  { "op": "place_tile", "tileName": "Big Metal", "x": 70, "y": 33, "layer": 1, "mode": "geometry" },
+
+  { "op": "add_prop", "name": "Broken Fuel Hose", "x": 45, "y": 24, "width": 12, "height": 2, "depthOffset": 5, "renderOrder": 2, "seed": 111 },
+  { "op": "add_prop", "name": "Fat Hose", "x": 67, "y": 15, "width": 14, "height": 2, "depthOffset": 12, "renderOrder": 1, "seed": 222 },
+  { "op": "add_prop", "name": "ThickWire", "x": 27, "y": 19, "width": 10, "height": 2, "depthOffset": 4, "renderOrder": 3, "seed": 333 },
+  { "op": "add_prop", "name": "CogA2", "x": 63, "y": 25, "width": 7, "height": 7, "depthOffset": 14, "renderOrder": 1, "seed": 444 },
+  { "op": "add_prop", "name": "RustA", "x": 36, "y": 22, "width": 5, "height": 12, "depthOffset": 3, "renderOrder": 4, "seed": 555 },
+  { "op": "add_prop", "name": "Cabinet Beast", "x": 71, "y": 27, "width": 4, "height": 7, "depthOffset": 15, "renderOrder": 2, "seed": 666 },
+
+  { "op": "add_effect", "name": "DaddyCorruption", "layer": "All", "plantColor": "Color1", "seed": 77 },
+  { "op": "paint_effect_rect", "effectIndex": 0, "x1": 37, "y1": 16, "x2": 56, "y2": 22, "value": 85 },
+  { "op": "paint_effect_rect", "effectIndex": 0, "x1": 60, "y1": 9, "x2": 75, "y2": 16, "value": 70 },
+
+  { "op": "add_effect", "name": "DarkSlime", "layer": "1:st and 2:nd", "seed": 177 },
+  { "op": "paint_effect_rect", "effectIndex": 1, "x1": 34, "y1": 27, "x2": 62, "y2": 35, "value": 90 },
+
+  { "op": "add_effect", "name": "Rust", "layer": "All", "seed": 277 },
+  { "op": "paint_effect_rect", "effectIndex": 2, "x1": 17, "y1": 14, "x2": 82, "y2": 34, "value": 55 },
+
+  { "op": "add_effect", "name": "Wires", "layer": "2", "seed": 377 },
+  { "op": "paint_effect_rect", "effectIndex": 3, "x1": 20, "y1": 15, "x2": 75, "y2": 26, "value": 60 },
+
+  { "op": "add_effect", "name": "Erode", "layer": "1", "seed": 477 },
+  { "op": "paint_effect_rect", "effectIndex": 4, "x1": 35, "y1": 17, "x2": 60, "y2": 34, "value": 50 },
+
+  { "op": "remove_camera", "index": 1 },
+  { "op": "remove_camera", "index": 0 },
+  { "op": "add_camera", "x": 1, "y": 1 },
+  { "op": "add_camera", "x": 29, "y": 1 }
+]

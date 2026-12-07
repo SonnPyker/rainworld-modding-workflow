@@ -1,0 +1,10 @@
+[MERGE]
+// Example non-destructive merge hooking GATE_XX_SU into vanilla Outskirts (SU).
+// Replace SU_A02 with the actual vanilla room whose geometry you added a new entrance to,
+// and insert GATE_XX_SU at the EXACT row-major (top-to-bottom, left-to-right) entrance index.
+// Note: In Watcher (v1.10+), SU/HI/CC/LF/SH use CONDITIONAL LINKS (HIDEROOM/EXCLUSIVEROOM)
+// for the Watcher campaign — verify your anchor room is not hidden if targeting Watcher.
+ROOMS
+GATE_XX_SU : DISCONNECTED, SU_A02 : GATE
+END ROOMS
+[ENDMERGE]

@@ -1,0 +1,27 @@
+{
+  "name": "rained-mcp",
+  "version": "1.0.0",
+  "description": "Standalone CLI and MCP server for the Rained Level Editor and Rain World region workflows",
+  "type": "module",
+  "bin": {
+    "rained-cli": "./bin/rained-cli.js",
+    "rained-mcp": "./bin/rained-mcp.js"
+  },
+  "scripts": {
+    "cli": "node ./bin/rained-cli.js",
+    "mcp": "node ./bin/rained-mcp.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "rain-world",
+    "rained",
+    "drizzle",
+    "level-editor",
+    "mcp",
+    "cli"
+  ],
+  "license": "MIT"
+}

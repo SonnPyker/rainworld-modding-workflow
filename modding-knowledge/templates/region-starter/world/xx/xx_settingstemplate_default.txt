@@ -1,0 +1,5 @@
+Palette: 0
+Clouds: 0.25
+Grime: 0.15
+BkgDroneVolume: 0.25
+DangerType: Rain

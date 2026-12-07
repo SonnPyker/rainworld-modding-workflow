@@ -1,0 +1,19 @@
+// 1) In your custom region: world/XX/world_XX.txt
+ROOMS
+XX_A04 : XX_A03, XX_G01
+XX_G01 : XX_A04, GATE_XX_SU
+GATE_XX_SU : XX_G01, DISCONNECTED : GATE
+END ROOMS
+
+// 2) In the neighboring region (e.g. Outskirts): modify/world/SU/world_SU.txt
+[MERGE]
+ROOMS
+GATE_XX_SU : DISCONNECTED, SU_XX_A01 : GATE
+SU_XX_A01 : GATE_XX_SU, SU_B13
+END ROOMS
+[ENDMERGE]
+
+// 3) Karma gate requirements: modify/world/gates/locks.txt
+// Left number = karma required entering from the LEFT physical side of GATE_XX_SU (XX_G01)
+// Right number = karma required entering from the RIGHT physical side of GATE_XX_SU (SU_XX_A01)
+[ADD]GATE_XX_SU : 3 : 2

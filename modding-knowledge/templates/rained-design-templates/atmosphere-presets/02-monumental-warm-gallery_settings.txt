@@ -1,0 +1,15 @@
+Template: NONE
+DangerType: Flood
+CeilingDrips: 0.15
+RainIntensity: 0.3
+RumbleIntensity: 0.2
+Clouds: 0.1
+Grime: 0.05
+BkgDroneVolume: 0.32
+Palette: 6
+EffectColorA: 10
+EffectColorB: 2
+Effects: Fog-0.30-20-20, LightBurn-0.15-35-35, 
+PlacedObjects: LightSource><700><540><0.68~EffectColor1~-140~160~50~86.60254~0~0~None~0~0, LightBeam><700><640><-110~180~110~180~160~-420~-160~-420~0.34~0~0~0~None~0~0, 
+AmbientSounds: OMNI><AM_ENV-LightWind.ogg><750><520><0.30><0.72, 
+FadePalette: 8, 0.16

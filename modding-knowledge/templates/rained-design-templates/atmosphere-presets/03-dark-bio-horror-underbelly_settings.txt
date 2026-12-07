@@ -1,0 +1,20 @@
+Template: NONE
+DangerType: Flood
+CeilingDrips: 0.78
+RainIntensity: 0.9
+RumbleIntensity: 0.65
+WaveSpeed: 0.35
+WaveLength: 0.6
+WaveAmplitude: 0.15
+SecondWaveLength: 0.2
+SecondWaveAmplitude: 0.05
+Clouds: 0
+Grime: 0.55
+BkgDroneVolume: 0.48
+Palette: 9
+EffectColorA: 13
+EffectColorB: 4
+Effects: Darkness-0.40-20-20, Fog-0.50-30-30, LightBurn-0.12-40-40, 
+PlacedObjects: LightSource><460><360><0.34~EffectColor2~120~80~50~86.60254~0~1~None~0~0, RedLight><740><320><0.55~1~0, 
+AmbientSounds: OMNI><AM_SUB-MysticCave2.ogg><780><140><0.58><0.45, OMNI><SO_WAT-LilDrips.ogg><640><520><0.34><1, 
+FadePalette: 14, 0.3

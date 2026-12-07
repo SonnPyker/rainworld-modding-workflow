@@ -1,0 +1,21 @@
+{
+  "id": "author.region_xx",
+  "name": "Example Region (XX)",
+  "version": "1.0.0",
+  "target_game_version": "v1.11.8",
+  "authors": "YourName",
+  "description": "Custom region starter template (acronym XX). Replace XX with your unique 2-to-4 letter region acronym.",
+  "requirements": [],
+  "requirements_names": [],
+  "priorities": [
+    "moreslugcats",
+    "watcher"
+  ],
+  "tags": [
+    "Regions",
+    "Base",
+    "Downpour",
+    "Watcher"
+  ],
+  "checksum_override_version": false
+}

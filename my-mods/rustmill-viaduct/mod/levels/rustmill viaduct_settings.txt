@@ -1,0 +1,19 @@
+Template: NONE
+DangerType: FloodAndRain
+CeilingDrips: 0.36
+WaveSpeed: 0.52
+WaveLength: 0.78
+WaveAmplitude: 0.09
+SecondWaveLength: 0.1666667
+SecondWaveAmplitude: 0
+Clouds: 0.30
+Grime: 0.22
+RandomItemSpearChance: 0.35
+BkgDroneVolume: 0.26
+Palette: 18
+EffectColorA: 7
+EffectColorB: 15
+Effects: Fog-0.36-20-20, LightBurn-0.14-30-30, Flies-0.15-40-40, RockFlea-0.10-50-50, 
+PlacedObjects: LightBeam><1060><280><-460~1180~-40~1180~420~0~-40~420~0.22~0~0~1~None~0~0, LightBeam><1700><580><-340~880~20~880~360~0~40~320~0.19~0~0~1~None~0~0, LightBeam><2250><760><-140~600~-20~600~120~0~20~200~0.16~0~0~1~None~0~0, LightSource><170><1170><0.62~EffectColor2~165~0~45~75~0~0~None~0~0, LightSource><1790><1230><0.58~EffectColor2~160~0~45~75~0~0~None~0~0, LightSource><2470><1110><0.66~EffectColor2~180~0~-45~75~0~0~None~0~0, LightSource><170><450><0.64~White~185~0~45~75~0~0~None~0~0, LightSource><1130><390><0.64~EffectColor2~175~0~45~75~0~0~None~0~0, LightSource><750><550><0.34~Environment~340~0~50~80~1~1~None~0~0, LightSource><1730><550><0.82~EffectColor2~230~0~45~75~0~0~None~0~0, LightSource><2070><450><0.86~EffectColor2~260~0~45~75~0~0~None~0~0, LightSource><2470><430><0.78~EffectColor2~220~0~-45~75~0~0~None~0~0, LightSource><2310><720><0.55~EffectColor2~170~0~45~75~0~0~None~0~0, LightSource><1690><250><0.50~EffectColor1~165~0~45~75~0~0~None~0~0, CustomDecal><60><920><0~520~980~515~975~0~-60~-80~0~0.5~0~rust1~0.20~1~0.20~1~0.20~1~0.20~1, CustomDecal><2100><840><0~580~500~575~495~0~-60~-80~0~0.5~0~rust2~0.19~1~0.19~1~0.19~1~0.19~1, CustomDecal><1420><860><0~480~680~475~675~0~-60~-80~0.10~0.75~0~greybones~0.16~1~0.16~1~0.16~1~0.16~1, CustomDecal><1580><180><0~560~980~555~975~0~-60~-80~0~0.5~0~blackrust1~0.22~1~0.22~1~0.22~1~0.22~1, CustomDecal><120><185><0~85~1720~82~1718~0~-60~-40~0~0.4~0~dirtywaterline~0.26~1~0.26~1~0.26~1~0.26~1, DangleFruit><1580><1120><0~0~2~3, DangleFruit><1940><1120><0~0~2~3, DangleFruit><1120><730><0~0~2~3, InsectGroup><1780><1320><260~-50~-200~-100~ButterflyA~0.13, InsectGroup><760><470><240~-40~-180~-90~FireFly~0.11, MultiplayerItem><230><1300><Spear~17~-10~0.9, MultiplayerItem><230><1160><Rock~17~-10~0.9, MultiplayerItem><600><1050><Spear~17~-10~0.95, MultiplayerItem><990><1010><Spear~17~-10~0.9, MultiplayerItem><870><1280><ExplosiveSpear~17~-10~0.35, MultiplayerItem><1240><1120><Bomb~17~-10~0.32, MultiplayerItem><1680><1240><Spear~17~-10~0.95, MultiplayerItem><1860><1240><SporePlant~17~-10~0.25, MultiplayerItem><2360><1100><Spear~17~-10~0.9, MultiplayerItem><2420><1100><Rock~17~-10~0.85, MultiplayerItem><2080><940><Spear~17~-10~0.85, MultiplayerItem><260><440><Spear~17~-10~0.9, MultiplayerItem><270><290><Rock~17~-10~0.9, MultiplayerItem><610><680><Spear~17~-10~0.9, MultiplayerItem><730><420><ExplosiveSpear~17~-10~0.28, MultiplayerItem><1180><260><Spear~17~-10~0.9, MultiplayerItem><1150><780><Rock~17~-10~0.85, MultiplayerItem><1500><520><Spear~17~-10~0.9, MultiplayerItem><2050><410><Spear~17~-10~0.95, MultiplayerItem><2450><380><Spear~17~-10~0.9, MultiplayerItem><2420><380><Rock~17~-10~0.85, MultiplayerItem><1840><250><Bomb~17~-10~0.30, MultiplayerItem><2100><240><SporePlant~17~-10~0.22, MultiplayerItem><2300><740><Spear~17~-10~0.8, 
+AmbientSounds: OMNI><AM_ENV-CityTone.ogg><1320><740><0.26><1, OMNI><AM_ENV-NatWind.ogg><1320><1180><0.24><0.95, SPOT><AM_WIN-MedWind.ogg><350><1260><0.42><1><350><1260><-180><-140><0><0.45, SPOT><AM_ENV-Woods.ogg><1800><1240><0.40><1><1800><1240><-180><-140><0><0.45, SPOT><SO_WAT-OpenFlow.ogg><500><720><0.46><1><500><720><-160><-140><0><0.42, SPOT><SO_WAT-OpenFlow.ogg><920><680><0.46><1><920><680><-160><-140><0><0.42, SPOT><AM_WAT-Lakeside.ogg><750><260><0.38><1><750><260><-200><-120><0><0.48, SPOT><SO_IND-HeatDuct.ogg><2050><480><0.44><1><2050><480><-200><-150><0><0.46, SPOT><SO_NAT-LilDrips.ogg><1680><260><0.36><1><1680><260><-150><-120><0><0.42, 
+FadePalette: 14, 0.08, 0.18, 0.78, 0.46

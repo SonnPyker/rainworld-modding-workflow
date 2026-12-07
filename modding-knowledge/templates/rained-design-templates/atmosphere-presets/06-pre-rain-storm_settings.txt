@@ -1,0 +1,20 @@
+Template: NONE
+DangerType: FloodAndRain
+CeilingDrips: 0.92
+RainIntensity: 1
+RumbleIntensity: 0.88
+WaveSpeed: 0.85
+WaveLength: 0.45
+WaveAmplitude: 0.28
+SecondWaveLength: 0.18
+SecondWaveAmplitude: 0.12
+Clouds: 0.9
+Grime: 0.42
+BkgDroneVolume: 0.55
+Palette: 10
+EffectColorA: 4
+EffectColorB: 2
+Effects: Fog-0.44-20-20, LightBurn-0.28-30-30, Rain-0.55-40-40, 
+PlacedObjects: LightSource><620><520><0.50~White~-140~160~50~86.60254~0~0~None~0~0, 
+AmbientSounds: OMNI><AM_ENV-NatWind.ogg><715><560><0.65><1, OMNI><SO_WAT-LilDrips.ogg><640><520><0.45><1, 
+FadePalette: 14, 0.35

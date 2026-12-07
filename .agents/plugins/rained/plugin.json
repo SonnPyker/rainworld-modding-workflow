@@ -1,0 +1,11 @@
+{
+  "name": "rained",
+  "displayName": "Rained Level Editor MCP",
+  "version": "1.0.0",
+  "description": "Workspace-local Rained Level Editor MCP server (21 tools for Rain World room creation, geometry/tile/prop/effect/camera editing, ASCII visualization, QA linting, Drizzle rendering, and region validation).",
+  "suggestedPrompts": [
+    "Inspect my Rain World room layout in ASCII and list its row-major exit and den indices",
+    "Create a new 1-screen Rain World room with platforms, poles, shortcuts, and render it with Drizzle",
+    "Validate my region world_XX.txt against all room files and check exit-count parity"
+  ]
+}

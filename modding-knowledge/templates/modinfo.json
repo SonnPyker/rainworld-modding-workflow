@@ -1,0 +1,21 @@
+{
+  "id": "author.my_rainworld_mod",
+  "name": "My Rain World Mod",
+  "version": "1.0.0",
+  "target_game_version": "v1.11.8",
+  "authors": "YourName",
+  "description": "Short summary of what your mod does.<LINE><LINE>Built for Rain World v1.11.8 (Watcher compatible).",
+  "requirements": [],
+  "requirements_names": [],
+  "priorities": [
+    "moreslugcats",
+    "watcher"
+  ],
+  "tags": [
+    "Base",
+    "Downpour",
+    "Watcher"
+  ],
+  "checksum_override_version": false,
+  "hide_version": false
+}

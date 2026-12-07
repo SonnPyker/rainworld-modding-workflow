@@ -1,0 +1,14 @@
+Template: NONE
+DangerType: None
+CeilingDrips: 0.1
+RainIntensity: 0
+RumbleIntensity: 0.15
+Clouds: 0
+Grime: 0.12
+BkgDroneVolume: 0.18
+Palette: 6
+EffectColorA: 10
+EffectColorB: 2
+Effects: 
+PlacedObjects: LightSource><360><370><0.55~EffectColor1~40~80~50~86.60254~0~0~None~0~0, LightSource><540><400><0.35~White~-50~60~50~86.60254~0~0~None~0~0, 
+AmbientSounds: OMNI><AM_IND-Warehouse03.ogg><450><380><0.18><0.85, 
