@@ -3,6 +3,8 @@
 /rained/
 /rained_v2.5.1_win-x64/
 /Data/
+/my-mods/*
+/creature concept/*
 
 # === Game Repack Launcher Files & Logs ===
 /AnkerGames*.url
@@ -27,9 +29,18 @@
 # === Intermediate Drizzle Render Scratch (Final Output Lives in mod/) ===
 my-mods/*/rendered/
 
+# === Standalone Modular Studio Apps (apps/<category>/) ===
+apps/*/node_modules/
+apps/*/dist/
+apps/*/.vite/
+apps/creature-studio/data/
+apps/creature-studio/workspace-mods/
+
 # === C# / Node Build Artifacts, Temp & IDE / OS Files ===
 **/bin/
 !/rained-mcp/bin/
+!/apps/arena-studio/bin/
+!/apps/creature-studio/bin/
 **/obj/
 node_modules/
 *.pdb
