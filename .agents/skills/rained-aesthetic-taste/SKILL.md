@@ -14,11 +14,12 @@ Empirical benchmarks distilled from **1,109 workshop room PNGs**, **35 vanilla R
 
 ## Deep Reference Routing
 
+- **6-Stage Interactive Modding Workflow (Stages 1–4: Fast Mockup Gate, 60 FPS Palette Audition, Co-Edit Snapshot/Diff)**: [`rainworld-mod-workflow/SKILL.md`](../rainworld-mod-workflow/SKILL.md) + [`WORKFLOW.md`](../../../modding-knowledge/WORKFLOW.md)
 - **6 Verified Rained Biome Kitbashing Sets, Arena Diorama Laws, Full-Region Art Direction & 3-Pass Loop (START HERE FOR DRESSING!)**: [`03-environmental-dressing-and-biome-kits.md`](../../../modding-knowledge/level-design-taste/03-environmental-dressing-and-biome-kits.md)
 - Lush Organic vs. Bio-Industrial Horror comparative study (metrics, 8 HEX palettes, 6 copyable recipes, 6-PNG study): [`01-biome-study-rain-garden-and-metastasis.md`](../../../modding-knowledge/level-design-taste/01-biome-study-rain-garden-and-metastasis.md)
 - Megaregion room taxonomy (6 archetypes), 958-PNG constants, 8 mood recipes & 12-point checklist: [`02-biome-study-raincord-100k-gallery.md`](../../../modding-knowledge/level-design-taste/02-biome-study-raincord-100k-gallery.md)
 - **Executable Rained blueprints, atmosphere presets & region topologies**: [`templates/rained-design-templates/README.md`](../../../modding-knowledge/templates/rained-design-templates/README.md)
-- Programmatic tool workflow (24 MCP tools incl. `rained_room_sculpt`, `rained_room_edit_lightmap`, `rained_room_preview`): [`rained-level-design/SKILL.md`](../rained-level-design/SKILL.md)
+- Programmatic tool workflow (33 MCP tools incl. `rained_room_mockup`, `rained_room_playtest`, `rained_room_sculpt`, `rained_room_edit_lightmap`, `rained_room_preview`, `rained_workbench_start`): [`rained-level-design/SKILL.md`](../rained-level-design/SKILL.md)
 
 ---
 
@@ -57,4 +58,4 @@ Never declare a showcase room or Arena finished from ASCII alone! Always execute
 3. **Pass 3 (See With Your Own Eyes & Polish)**:
    - Run `rained_room_render` (Drizzle) → **`rained_room_preview`** with the target Rain World palette (`palette`, optional `fadePalette`, `effectColorA/B`).
    - Check the returned **`tasteMetrics`** (`Sky%`, `L1:L2:L3`, `Sunlit%`, `C0:C1:C2`, `Vertical Thirds`) **AND visually inspect the generated preview PNG using `read_file`**.
-   - Critique ruthlessly (still boxy? flat shadows? empty backdrop? cluttered jump paths? weak focal landmark?), apply targeted polish fixes, and re-render + re-preview to verify improvement!
+   - Critique ruthlessly (still boxy? flat shadows? empty backdrop? cluttered jump paths? weak focal landmark?), apply targeted polish fixes, and re-render + re-preview to verify improvement — then offer the user **60 FPS Live Palette Audition & Before/After comparison** in **`rained_workbench_start`** (preserving any user hand-edits via `rained_room_snapshot` + `rained_room_diff`)!

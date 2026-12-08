@@ -4,19 +4,19 @@ Master navigation hub for Rain World modding in this workspace (Vietnamese + exa
 
 ---
 
-## 1. 5-Layer Knowledge & Tooling Architecture
+## 1. 6-Layer Workflow-First Knowledge & Tooling Architecture
 
 ```mermaid
 flowchart TD
     L1["Layer 1: Workspace Root Pointer<br/>AGENTS.md (&lt;= 60 lines, always loaded)"] --> L2["Layer 2: Workspace Guardrails<br/>.agents/rules/rainworld-modding-guardrails.md"]
-    L1 --> L3["Layer 3: On-Demand Skills &amp; Local MCP Plugin<br/>.agents/skills/* + .agents/plugins/rained/"]
-    L1 --> L4["Layer 4: Navigation &amp; Grep Lookup<br/>modding-knowledge/INDEX.md + HOOK-INDEX.md"]
-    L4 --> L5A["Layer 5a: Tutorials (Videos 01–11)<br/>modding-knowledge/tutorials/"]
-    L4 --> L5B["Layer 5b: Wiki &amp; Community Guides<br/>modding-knowledge/wiki-and-community/"]
-    L4 --> L5C["Layer 5c: REA Game Internals (v1.11.8)<br/>modding-knowledge/game-internals/"]
-    L4 --> L5D["Layer 5d: Level-Design Taste &amp; Mod Case Studies<br/>level-design-taste/ + mod-case-studies/"]
-    L4 --> L5E["Layer 5e: Starter &amp; Rained Design Templates<br/>modding-knowledge/templates/"]
-    L4 --> L5F["Layer 5f: Rained CLI &amp; MCP Tooling<br/>rained-mcp/ + modding-knowledge/tools/"]
+    L1 --> L3["Layer 3: Orchestrator &amp; Domain Skills + Local MCP Plugin<br/>.agents/skills/rainworld-mod-workflow + 4 domain skills + .agents/plugins/rained/"]
+    L3 --> L4["Layer 4: End-to-End Playbook, Hub &amp; Hook Grep<br/>WORKFLOW.md + INDEX.md + HOOK-INDEX.md"]
+    L4 --> L5["Layer 5: Headless 33-Tool Rained Engine/MCP + Modular Studio Apps<br/>rained-mcp/ (CLI/MCP/Bridge/Package) + apps/arena-studio/ (Standalone Arena Studio)"]
+    L4 --> L6A["Layer 6a: Tutorials (Videos 01–11)<br/>modding-knowledge/tutorials/"]
+    L4 --> L6B["Layer 6b: Wiki &amp; Community Guides<br/>modding-knowledge/wiki-and-community/"]
+    L4 --> L6C["Layer 6c: REA Game Internals (v1.11.8)<br/>modding-knowledge/game-internals/"]
+    L4 --> L6D["Layer 6d: Level-Design Taste &amp; Mod Case Studies<br/>level-design-taste/ + mod-case-studies/"]
+    L4 --> L6E["Layer 6e: Starter &amp; Rained Design Templates<br/>modding-knowledge/templates/"]
 ```
 
 ---
@@ -32,7 +32,8 @@ Static reference verified read-only against the local installation (`d:\Game\Rai
 | **Publicized & Hook DLLs** | `PUBLIC-Assembly-CSharp.dll` (`BepInEx\utils\`), `HOOKS-Assembly-CSharp.dll` (`BepInEx\plugins\`) | PublicDragon auto-injects `IgnoresAccessChecksTo` + `SkipVerification`; HookGen skips C# property getters/setters (use manual `MonoMod.RuntimeDetour.Hook`) |
 | **Bundled DLCs / Mods** | `watcher` (`1.5`, `priorities: ["moreslugcats"]`), `moreslugcats` (`1.11.0`), `rwremix` (`1.9.15b`), `jollycoop`, `expedition`, `devtools` | `Rain World\RainWorld_Data\StreamingAssets\mods\` |
 | **Rained Level Editor** | `v2.5.1` (`Rained.Console.exe` official Drizzle renderer; `rained\` source tree clean) | `rained_v2.5.1_win-x64\` *(READ-ONLY binaries)* |
-| **Rained CLI & MCP** | `rained-mcp` (Node.js ESM, zero npm deps, **21 MCP tools**, optional Live Lua bridge) | `rained-mcp\` + workspace-local plugin [`.agents/plugins/rained/`](../.agents/plugins/rained/plugin.json) |
+| **Rained Engine, CLI & MCP** | `rained-mcp` (Node.js ESM, zero npm deps, **33 MCP tools**, headless level/region/workflow engine, `rained-workbench` launcher with Arena fallback, optional Live Lua GUI bridge) | `rained-mcp\` + workspace-local plugin [`.agents/plugins/rained/`](../.agents/plugins/rained/plugin.json) |
+| **Modular Studio Apps** | Standalone per-mod-category web apps under `apps/` — starting with **Rain World Arena Studio** (React 19 + TS + Vite + Express over `rained-mcp/src/`, zero region bloat) | [`apps/arena-studio/`](../apps/arena-studio/MANUAL.md) · [`apps/README.md`](../apps/README.md) |
 | **Key Watcher `v1.11.8` Facts** | `SlugcatStats.Timeline` split from `Name` (`Watcher` omitted from `SlugcatTimelineOrder()`); `REPLACEROOM` native in `WorldLoader.LoadConditionalLinks()`; `CONDITIONAL LINKS` numeric `DisconnectTarget` is 1-based counting only `DISCONNECTED` slots; `RoomCamera` has **15 `SpriteLayers`** (`"Sand"` #6, `"WarpPoint"` #12); `RainWorldGame.Win(bool malnourished, bool fromWarpPoint)`; `RegionGate.MeetRequirement` returns `false` when `maxRippleLevel >= 1f`; `InputPackage.spec` | Details in [`05-hook-points-and-watcher-api.md`](./game-internals/05-hook-points-and-watcher-api.md) |
 
 ---
@@ -41,9 +42,10 @@ Static reference verified read-only against the local installation (`d:\Game\Rai
 
 | I want to... | Read First | Use Template | Use Tool / Skill |
 | :--- | :--- | :--- | :--- |
-| **Create a new custom Region** (acronym, world files, map, properties) | [`tutorials/01-07`](./tutorials/01-07-regions-rooms-gates-shelters.md) (Video 01), [`wiki/02`](./wiki-and-community/02-regions-world-and-tools.md) | [`templates/region-starter/`](./templates/region-starter/modinfo.json) | Skill `rainworld-region-modding`, `rained-cli region` |
-| **Design, edit, sculpt, light, lint, render & visually preview Rooms** | [`tools/rained-mcp-cli-guide.md`](./tools/rained-mcp-cli-guide.md), [`level-design-taste/03`](./level-design-taste/03-environmental-dressing-and-biome-kits.md), [`tutorials/01-07`](./tutorials/01-07-regions-rooms-gates-shelters.md) (Video 02) | [`templates/rained-design-templates/`](./templates/rained-design-templates/README.md) | Skills `rained-level-design` + `rained-aesthetic-taste`, `rained-mcp` (24 tools) |
-| **Achieve high-craft Rain World aesthetics (Arenas & Full Regions)** | [`level-design-taste/03`](./level-design-taste/03-environmental-dressing-and-biome-kits.md), [`01`](./level-design-taste/01-biome-study-rain-garden-and-metastasis.md), [`02`](./level-design-taste/02-biome-study-raincord-100k-gallery.md) | [`templates/rained-design-templates/`](./templates/rained-design-templates/README.md) (7 blueprints + 6 presets + 3 topologies) | Skill `rained-aesthetic-taste`, `rained_room_sculpt`, `rained_room_edit_lightmap`, `rained_room_preview` |
+| **Run the end-to-end Interactive Modding Workflow** (Spec → Mockup Gate → Build → Co-Edit → Deploy & UAT) | [`WORKFLOW.md`](./WORKFLOW.md) | `.workflow/` auto-created by `rained_workflow_state` | Skill `rainworld-mod-workflow`, `rained_workflow_state`, `rained_workbench_start`, `rained_mod_package`, `rained_log_inspect` |
+| **Create a new custom Region** (acronym, world files, map, properties) | [`WORKFLOW.md`](./WORKFLOW.md) (Track 2), [`tutorials/01-07`](./tutorials/01-07-regions-rooms-gates-shelters.md) (Video 01), [`wiki/02`](./wiki-and-community/02-regions-world-and-tools.md) | [`templates/region-starter/`](./templates/region-starter/modinfo.json) | Skills `rainworld-mod-workflow` + `rainworld-region-modding`, `rained_room_mockup --world`, `rained-cli region` |
+| **Design, mockup, playtest, sculpt, co-edit, lint, render & preview Rooms / Arenas** | [`tools/rained-mcp-cli-guide.md`](./tools/rained-mcp-cli-guide.md), [`apps/arena-studio/MANUAL.md`](../apps/arena-studio/MANUAL.md), [`level-design-taste/03`](./level-design-taste/03-environmental-dressing-and-biome-kits.md), [`tutorials/01-07`](./tutorials/01-07-regions-rooms-gates-shelters.md) (Video 02) | [`templates/rained-design-templates/`](./templates/rained-design-templates/README.md) | Skills `rainworld-mod-workflow` + `rained-level-design` + `rained-aesthetic-taste`, `apps/arena-studio/`, `rained-mcp` (**33 tools**) |
+| **Achieve high-craft Rain World aesthetics (Arenas & Full Regions)** | [`level-design-taste/03`](./level-design-taste/03-environmental-dressing-and-biome-kits.md), [`01`](./level-design-taste/01-biome-study-rain-garden-and-metastasis.md), [`02`](./level-design-taste/02-biome-study-raincord-100k-gallery.md) | [`templates/rained-design-templates/`](./templates/rained-design-templates/README.md) (7 blueprints + 6 presets + 3 topologies) | Skill `rained-aesthetic-taste`, `rained_room_mockup`, `rained_room_playtest`, `rained_room_sculpt`, `rained_room_edit_lightmap`, `rained_room_preview`, `rained_workbench_start` |
 | **Add/edit rooms inside a Vanilla Region** | [`tutorials/01-07`](./tutorials/01-07-regions-rooms-gates-shelters.md) (Videos 03–04), [`wiki/02`](./wiki-and-community/02-regions-world-and-tools.md) | [`templates/region-starter/modify/`](./templates/region-starter/modify/world/su/world_su.txt) | `rained_room_inspect`, `rained_region_world_edit` |
 | **Add Karma Gates or Shelters** (and avoid shelter freeze bug!) | [`tutorials/01-07`](./tutorials/01-07-regions-rooms-gates-shelters.md) (Videos 05–07), [`game-internals/02`](./game-internals/02-world-region-room-internals.md) | [`templates/region-starter/modify/world/gates/`](./templates/region-starter/modify/world/gates/locks.txt) | `rained_region_file`, `rained_room_lint` |
 | **Tune Room Settings (DevTools), Custom Tiles, Conditional Links, Custom Pearls** | [`tutorials/08-11`](./tutorials/08-11-devtools-tiles-links-pearls.md), [`game-internals/04`](./game-internals/04-creature-ai-and-object-internals.md) (§6) | [`templates/region-starter/world/xx/`](./templates/region-starter/world/xx/world_xx.txt) | In-game DevTools (`O` + `H`), `rained_region_world_edit` |
@@ -57,7 +59,8 @@ Static reference verified read-only against the local installation (`d:\Game\Rai
 
 ## 4. Complete Knowledge Base Directory Map
 
-### A. Quick Lookup & Templates
+### A. Workflow, Quick Lookup & Templates
+- [`WORKFLOW.md`](./WORKFLOW.md) — End-to-end 6-stage interactive human-in-the-loop modding playbook (Mermaid flowchart, 5 mod-track walkthroughs, Web Workbench vs Live Rained GUI co-edit & Snapshot/Diff anti-overwrite protocol, in-game UAT & log triage).
 - [`HOOK-INDEX.md`](./HOOK-INDEX.md) — Flat, grep-searchable master lookup table of verified `v1.11.8` classes, methods, `ExtEnum`s, Watcher APIs, gotchas, and vanilla spelling quirks.
 - [`templates/README.md`](./templates/README.md) — Copy-ready starter templates: [`modinfo.json`](./templates/modinfo.json), [`bepinex-plugin/`](./templates/bepinex-plugin/MyRainWorldMod.csproj), [`custom-shader-assetbundle-starter/`](./templates/custom-shader-assetbundle-starter/CustomShaderMod.csproj), [`region-mechanics-starter/`](./templates/region-mechanics-starter/RegionMechanicsMod.csproj), [`creature-variant-cwt-starter/`](./templates/creature-variant-cwt-starter/MyCreatureVariantMod.csproj), [`region-starter/`](./templates/region-starter/modinfo.json), [`rained-design-templates/`](./templates/rained-design-templates/README.md), [`slugbase-starter/`](./templates/slugbase-starter/mod/slugbase/my_slugcat.json), [`fisobs-creature-starter/`](./templates/fisobs-creature-starter/MyFisobsMod.csproj), [`pom-object-starter/`](./templates/pom-object-starter/MyPomMod.csproj).
 
@@ -87,8 +90,9 @@ Static reference verified read-only against the local installation (`d:\Game\Rai
 - [`02-kiwis-creatures-code-patterns.md`](./mod-case-studies/02-kiwis-creatures-code-patterns.md) — REA analysis of `Kiwi's Whoa Horsey Creatures.dll` (17 Critobs, 150 hooks, 34 CWTs): 3-tier creature architecture, manual `MonoMod.RuntimeDetour.Hook` rules, `IL.RoomPreparer.UpdateThread` pathing guard, single-PNG `LoadImage` graphics, Watcher Ripple checks & zero-conflict spawning.
 - [`03-fisobs-library-reference.md`](./mod-case-studies/03-fisobs-library-reference.md) — Source-verified reference for [`Dual-Iron/fisobs`](https://github.com/Dual-Iron/fisobs) (`v5.1.1`/`5.1.0`, CC0-1.0): 4-subsystem architecture (`Core`, `Items`, `Creatures`, `Properties`, `Sandbox`), full table of all 46 internal hooks (avoid double-hooking), exact `Critob`/`Fisob`/`CreatureFormula`/`Relationships`/`EntitySaveData` APIs, official examples (`centipede-shields`, `mosquitoes`), and Watcher `<oB>`/`rippleLayer` quirks.
 
-### F. Rained CLI, MCP Server & Workspace Customizations
-- [`tools/rained-mcp-cli-guide.md`](./tools/rained-mcp-cli-guide.md) — Complete guide to all 24 `rained-mcp` tools (incl. `rained_room_sculpt`, `rained_room_edit_lightmap`, `rained_room_preview`), `rained-cli` commands, AI room/region workflow, Drizzle rendering & optional Live Lua bridge.
-- [`rained-mcp/README.md`](../rained-mcp/README.md) — Package layout, tests, CLI/MCP entrypoints (`rained-cli.js`, `rained-mcp.js`), and `lua-bridge/rained_mcp_bridge.lua`.
-- Workspace Skills: [`rainworld-region-modding`](../.agents/skills/rainworld-region-modding/SKILL.md), [`rainworld-code-modding`](../.agents/skills/rainworld-code-modding/SKILL.md), [`rained-level-design`](../.agents/skills/rained-level-design/SKILL.md), [`rained-aesthetic-taste`](../.agents/skills/rained-aesthetic-taste/SKILL.md).
+### F. Rained Headless Engine, 33-Tool MCP Server, Modular Studio Apps & Workspace Customizations
+- [`apps/arena-studio/MANUAL.md`](../apps/arena-studio/MANUAL.md) & [`apps/README.md`](../apps/README.md) — Standalone Photoshop-grade **Rain World Arena Studio** web app (full multi-layer canvas, entrances/shortcuts/dens, tiles/props/ropes, effects matrix, lightmap, `_settings.txt`/`_arena.txt` editor, 60 FPS 126-palette LUT panorama preview, playtest & deploy) and modular per-category app architecture under `apps/`.
+- [`tools/rained-mcp-cli-guide.md`](./tools/rained-mcp-cli-guide.md) — Complete guide to all **33 `rained-mcp` tools** (incl. `rained_room_mockup`, `rained_room_playtest`, `rained_room_snapshot`, `rained_room_diff`, `rained_workbench_start`, `rained_workflow_state`, `rained_mod_package`, `rained_log_inspect`, `rained_bridge_launch`), `rained-cli` commands, Arena Studio delegation/fallback, Drizzle rendering & Live Lua GUI bridge.
+- [`rained-mcp/README.md`](../rained-mcp/README.md) — Headless engine library (`src/level/`, `src/catalog/`, `src/render/`, `src/region/`, `src/workflow/`), tests, CLI/MCP/Workbench entrypoints (`rained-cli.js`, `rained-mcp.js`, `rained-workbench.js`), and `lua-bridge/rained_mcp_bridge.lua`.
+- Workspace Skills: [`rainworld-mod-workflow`](../.agents/skills/rainworld-mod-workflow/SKILL.md) *(Master Orchestrator)*, [`rainworld-region-modding`](../.agents/skills/rainworld-region-modding/SKILL.md), [`rainworld-code-modding`](../.agents/skills/rainworld-code-modding/SKILL.md), [`rained-level-design`](../.agents/skills/rained-level-design/SKILL.md), [`rained-aesthetic-taste`](../.agents/skills/rained-aesthetic-taste/SKILL.md).
 - Workspace Guardrails & Local Plugin: [`rainworld-modding-guardrails.md`](../.agents/rules/rainworld-modding-guardrails.md), [`.agents/plugins/rained/`](../.agents/plugins/rained/plugin.json).
