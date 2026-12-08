@@ -6,9 +6,9 @@ import path from 'node:path';
 import { invokeTool, TOOLS } from '../src/tools/index.js';
 import { decodePng } from '../src/png.js';
 
-test('environmental art tools registered (24 total MCP tools)', () => {
+test('environmental art tools registered (33 total MCP tools)', () => {
   const names = new Set(TOOLS.map((t) => t.name));
-  assert.equal(TOOLS.length, 24);
+  assert.equal(TOOLS.length, 33);
   assert.ok(names.has('rained_room_edit_lightmap'));
   assert.ok(names.has('rained_room_sculpt'));
   assert.ok(names.has('rained_room_preview'));

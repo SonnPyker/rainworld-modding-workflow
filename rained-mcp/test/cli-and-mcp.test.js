@@ -65,6 +65,101 @@ test('rained-cli end-to-end subcommands with --json output', () => {
     assert.equal(valRes.status, 0, valRes.stderr);
     const valData = JSON.parse(valRes.stdout);
     assert.equal(valData.valid, true);
+
+    // 8. room playtest
+    const playRes = runCli(['room', 'playtest', roomPath, '--json']);
+    assert.equal(playRes.status, 0, playRes.stderr);
+    const playData = JSON.parse(playRes.stdout);
+    assert.equal(typeof playData.score, 'number');
+    assert.equal(playData.grid, undefined); // concise default
+
+    // 9. room mockup (room PNG + region SVG)
+    const mockupPng = path.join(tmpDir, 'cli_mockup.png');
+    const mockRes = runCli(['room', 'mockup', roomPath, '--out', mockupPng, '--scale', '4', '--no-lightmap', '--json']);
+    assert.equal(mockRes.status, 0, mockRes.stderr);
+    const mockData = JSON.parse(mockRes.stdout);
+    assert.equal(mockData.mode, 'room_png');
+    assert.ok(fs.existsSync(mockupPng));
+
+    const regionSvg = path.join(tmpDir, 'cli_region.svg');
+    const svgRes = runCli(['room', 'mockup', '--world', worldPath, '--out', regionSvg, '--json']);
+    assert.equal(svgRes.status, 0, svgRes.stderr);
+    const svgData = JSON.parse(svgRes.stdout);
+    assert.equal(svgData.mode, 'region_svg');
+    assert.ok(fs.existsSync(regionSvg));
+
+    // 10. room snapshot + edit + room diff
+    const wfDir = path.join(tmpDir, '.workflow');
+    const snapRes = runCli(['room', 'snapshot', roomPath, '--label', 'pre_edit', '--workflow-dir', wfDir, '--json']);
+    assert.equal(snapRes.status, 0, snapRes.stderr);
+    const snapData = JSON.parse(snapRes.stdout);
+    assert.ok(fs.existsSync(snapData.snapshotFilePath));
+
+    const snapListRes = runCli(['room', 'snapshot', roomPath, '--list', '--workflow-dir', wfDir, '--json']);
+    assert.equal(snapListRes.status, 0, snapListRes.stderr);
+    assert.equal(JSON.parse(snapListRes.stdout).count, 1);
+
+    assert.equal(
+      runCli(['room', 'env', roomPath, '--water-level', '6', '--has-water', 'true', '--json']).status,
+      0
+    );
+    const diffRes = runCli(['room', 'diff', snapData.snapshotFilePath, roomPath, '--json']);
+    assert.equal(diffRes.status, 0, diffRes.stderr);
+    const diffData = JSON.parse(diffRes.stdout);
+    assert.equal(diffData.identical, false);
+    assert.ok(diffData.envChanges.hasWater);
+
+    // 11. workflow init / status / advance / pins / uat (both argument orders)
+    const projDir = path.join(tmpDir, 'wf-proj');
+    fs.mkdirSync(projDir, { recursive: true });
+    const wfInit = runCli(['workflow', 'init', projDir, '--mod-id', 'test.cli_mod', '--mod-type', 'arena', '--json']);
+    assert.equal(wfInit.status, 0, wfInit.stderr);
+    assert.equal(JSON.parse(wfInit.stdout).initialized, true);
+
+    const wfStatus = runCli(['workflow', projDir, 'status', '--json']);
+    assert.equal(wfStatus.status, 0, wfStatus.stderr);
+    assert.equal(JSON.parse(wfStatus.stdout).currentStage, '0_spec');
+
+    const wfAdv = runCli(['workflow', 'advance', projDir, '--stage', '1_mockup', '--gate-approved', 'true', '--json']);
+    assert.equal(wfAdv.status, 0, wfAdv.stderr);
+    assert.equal(JSON.parse(wfAdv.stdout).currentStage, '1_mockup');
+
+    const wfPin = runCli(['workflow', 'pins', projDir, 'add', '--x', '12', '--y', '20', '--text', 'Check pole', '--json']);
+    assert.equal(wfPin.status, 0, wfPin.stderr);
+    assert.equal(JSON.parse(wfPin.stdout).total, 1);
+
+    const wfUat = runCli(['workflow', 'uat', projDir, 'list', '--json']);
+    assert.equal(wfUat.status, 0, wfUat.stderr);
+    assert.ok(JSON.parse(wfUat.stdout).items.length >= 1);
+
+    // 12. mod package & mod logs (on fake Rain World dir)
+    const fakeRw = path.join(tmpDir, 'fake-rw');
+    fs.mkdirSync(path.join(fakeRw, 'BepInEx'), { recursive: true });
+    fs.writeFileSync(path.join(fakeRw, 'BepInEx', 'LogOutput.log'), '[Info   :   BepInEx] Loaded test.cli_mod cleanly\n', 'utf8');
+    fs.writeFileSync(
+      path.join(projDir, 'modinfo.json'),
+      JSON.stringify({ id: 'test.cli_mod', name: 'CLI Mod', version: '1.0.0', target_game_version: 'v1.11.8' }),
+      'utf8'
+    );
+    const pkgRes = runCli(['mod', 'package', projDir, '--rain-world-dir', fakeRw, '--json']);
+    assert.equal(pkgRes.status, 0, pkgRes.stderr);
+    assert.equal(JSON.parse(pkgRes.stdout).ok, true);
+
+    const logsRes = runCli(['mod', 'logs', '--mod-id', 'test.cli_mod', '--rain-world-dir', fakeRw, '--json']);
+    assert.equal(logsRes.status, 0, logsRes.stderr);
+    const logsData = JSON.parse(logsRes.stdout);
+    assert.equal(logsData.health, 'clean');
+    assert.equal(logsData.matchedLines.length, 1);
+
+    // 13. bridge check & bridge events
+    const fakeBridge = path.join(tmpDir, 'fake-bridge');
+    const brCheck = runCli(['bridge', 'check', '--bridge-dir', fakeBridge, '--json']);
+    assert.equal(brCheck.status, 0, brCheck.stderr);
+    assert.equal(typeof JSON.parse(brCheck.stdout).installed, 'boolean');
+
+    const brEv = runCli(['bridge', 'events', '--bridge-dir', fakeBridge, '--json']);
+    assert.equal(brEv.status, 0, brEv.stderr);
+    assert.equal(JSON.parse(brEv.stdout).count, 0);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -126,11 +221,32 @@ test('rained-mcp stdio server handles JSON-RPC initialize, tools/list, and tools
     const pingRes = await sendRpc({ jsonrpc: '2.0', id: 2, method: 'ping' });
     assert.deepEqual(pingRes.result, {});
 
-    // tools/list
+    // tools/list — verify all 33 MCP tools with valid JSON schemas
     const listRes = await sendRpc({ jsonrpc: '2.0', id: 3, method: 'tools/list' });
-    assert.ok(listRes.result.tools.length >= 18);
-    assert.ok(listRes.result.tools.some((t) => t.name === 'rained_room_create'));
-    assert.ok(listRes.result.tools.some((t) => t.name === 'rained_room_render'));
+    assert.equal(listRes.result.tools.length, 33);
+    const toolNames = new Set(listRes.result.tools.map((t) => t.name));
+    assert.equal(toolNames.size, 33);
+    for (const tool of listRes.result.tools) {
+      assert.ok(typeof tool.name === 'string' && tool.name.startsWith('rained_'));
+      assert.ok(typeof tool.description === 'string' && tool.description.length > 10);
+      assert.equal(tool.inputSchema?.type, 'object');
+      assert.equal(typeof tool.inputSchema?.properties, 'object');
+    }
+    for (const requiredName of [
+      'rained_room_create',
+      'rained_room_render',
+      'rained_room_mockup',
+      'rained_room_playtest',
+      'rained_room_snapshot',
+      'rained_room_diff',
+      'rained_workbench_start',
+      'rained_workflow_state',
+      'rained_mod_package',
+      'rained_log_inspect',
+      'rained_bridge_launch',
+    ]) {
+      assert.ok(toolNames.has(requiredName), `Missing MCP tool '${requiredName}'`);
+    }
 
     // tools/call: catalog search
     const catCall = await sendRpc({
@@ -142,7 +258,7 @@ test('rained-mcp stdio server handles JSON-RPC initialize, tools/list, and tools
     assert.equal(catCall.result.isError, false);
     assert.ok(catCall.result.structuredContent.total >= 2);
 
-    // tools/call: create + ascii + lint room
+    // tools/call: create + ascii + lint + playtest + snapshot + workflow over stdio
     const roomFile = path.join(tmpDir, 'MCP_A01.txt');
     const createCall = await sendRpc({
       jsonrpc: '2.0',
@@ -170,6 +286,40 @@ test('rained-mcp stdio server handles JSON-RPC initialize, tools/list, and tools
     });
     assert.equal(lintCall.result.isError, false);
     assert.equal(lintCall.result.structuredContent.valid, true);
+
+    const playtestCall = await sendRpc({
+      jsonrpc: '2.0',
+      id: 8,
+      method: 'tools/call',
+      params: { name: 'rained_room_playtest', arguments: { filePath: roomFile } },
+    });
+    assert.equal(playtestCall.result.isError, false);
+    assert.equal(typeof playtestCall.result.structuredContent.score, 'number');
+    assert.equal(playtestCall.result.structuredContent.grid, undefined);
+
+    const wfProj = path.join(tmpDir, 'mcp-wf');
+    fs.mkdirSync(wfProj, { recursive: true });
+    const wfInitCall = await sendRpc({
+      jsonrpc: '2.0',
+      id: 9,
+      method: 'tools/call',
+      params: {
+        name: 'rained_workflow_state',
+        arguments: { projectDir: wfProj, action: 'init', modId: 'mcp.test', modType: 'region' },
+      },
+    });
+    assert.equal(wfInitCall.result.isError, false);
+    assert.equal(wfInitCall.result.structuredContent.initialized, true);
+
+    const wfStatusCall = await sendRpc({
+      jsonrpc: '2.0',
+      id: 10,
+      method: 'tools/call',
+      params: { name: 'rained_workflow_state', arguments: { projectDir: wfProj, action: 'status' } },
+    });
+    assert.equal(wfStatusCall.result.isError, false);
+    assert.equal(wfStatusCall.result.structuredContent.currentStage, '0_spec');
+    assert.equal(wfStatusCall.result.structuredContent.modType, 'region');
   } finally {
     child.stdin.end();
     child.kill();

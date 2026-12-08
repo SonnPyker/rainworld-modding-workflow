@@ -5,11 +5,13 @@
   "type": "module",
   "bin": {
     "rained-cli": "./bin/rained-cli.js",
-    "rained-mcp": "./bin/rained-mcp.js"
+    "rained-mcp": "./bin/rained-mcp.js",
+    "rained-workbench": "./bin/rained-workbench.js"
   },
   "scripts": {
     "cli": "node ./bin/rained-cli.js",
     "mcp": "node ./bin/rained-mcp.js",
+    "workbench": "node ./bin/rained-workbench.js",
     "test": "node --test test/*.test.js"
   },
   "engines": {

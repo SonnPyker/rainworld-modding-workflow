@@ -597,6 +597,31 @@ export class Level {
     return { index: this.props.length - 1, prop };
   }
 
+  updateProp(index, patch = {}) {
+    const idx = Math.trunc(index);
+    const prop = this.props[idx];
+    if (!prop) throw new Error(`Prop index ${idx} not found`);
+    if (patch.depthOffset !== undefined) prop.depthOffset = Math.max(0, Math.min(29, Math.trunc(patch.depthOffset)));
+    if (patch.renderOrder !== undefined) prop.renderOrder = Math.trunc(patch.renderOrder);
+    if (patch.seed !== undefined) prop.seed = Math.max(0, Math.min(1000, Math.trunc(patch.seed)));
+    if (patch.renderTime !== undefined) prop.renderTime = patch.renderTime === 'postEffects' ? 'postEffects' : 'preEffects';
+    if (patch.variation !== undefined) prop.variation = Math.max(1, Math.trunc(patch.variation));
+    if (patch.applyColor !== undefined) prop.applyColor = Boolean(patch.applyColor);
+    if (patch.customDepth !== undefined) {
+      prop.customDepth = patch.customDepth === null ? null : Math.max(1, Math.trunc(patch.customDepth));
+    }
+    if (patch.customColor !== undefined) {
+      prop.customColor = patch.customColor === null ? null : Math.trunc(patch.customColor);
+    }
+    if (Array.isArray(patch.quad) && patch.quad.length === 4) {
+      prop.quad = patch.quad.map((p) => (Array.isArray(p) ? { x: Number(p[0]), y: Number(p[1]) } : { x: Number(p.x), y: Number(p.y) }));
+    }
+    if (patch.rope !== undefined) prop.rope = patch.rope;
+    if (patch.fezTree !== undefined) prop.fezTree = patch.fezTree;
+    if (patch.mosaicPlant !== undefined) prop.mosaicPlant = patch.mosaicPlant;
+    return { index: idx, prop };
+  }
+
   removeProp(index) {
     const idx = Math.trunc(index);
     if (idx < 0 || idx >= this.props.length) return { removed: false };
@@ -670,6 +695,42 @@ export class Level {
       }
     }
     return count;
+  }
+
+  paintEffectCells(effectIndex, cells = []) {
+    const idx = Math.trunc(effectIndex);
+    const eff = this.effects[idx];
+    if (!eff) throw new Error(`Effect index ${idx} not found`);
+    let count = 0;
+    for (const entry of cells) {
+      const x = Math.trunc(Array.isArray(entry) ? entry[0] : entry.x);
+      const y = Math.trunc(Array.isArray(entry) ? entry[1] : entry.y);
+      const rawVal = Array.isArray(entry) ? entry[2] : entry.value;
+      if (!this.isInBounds(x, y)) continue;
+      eff.matrix[x][y] = Math.max(0, Math.min(100, Number(rawVal) || 0));
+      count++;
+    }
+    return count;
+  }
+
+  updateEffect(index, patch = {}) {
+    const idx = Math.trunc(index);
+    const eff = this.effects[idx];
+    if (!eff) throw new Error(`Effect index ${idx} not found`);
+    if (patch.layer !== undefined) eff.layer = String(patch.layer);
+    if (patch.is3D !== undefined) eff.is3D = Boolean(patch.is3D);
+    if (patch.plantColor !== undefined) eff.plantColor = String(patch.plantColor);
+    if (patch.affectGradientsAndDecals !== undefined) eff.affectGradientsAndDecals = Boolean(patch.affectGradientsAndDecals);
+    if (patch.requireInBounds !== undefined) eff.requireInBounds = Boolean(patch.requireInBounds);
+    if (patch.seed !== undefined) eff.seed = Math.max(0, Math.min(500, Math.trunc(patch.seed)));
+    if (patch.customOptions && typeof patch.customOptions === 'object' && Array.isArray(eff.customOptions)) {
+      for (const opt of eff.customOptions) {
+        if (opt.name in patch.customOptions) {
+          opt.value = patch.customOptions[opt.name];
+        }
+      }
+    }
+    return { index: idx, effect: eff };
   }
 
   removeEffect(index) {
@@ -893,6 +954,11 @@ export class Level {
           results.push({ index: i, op: op.op, propIndex: added.index, name: added.prop.name });
           break;
         }
+        case 'update_prop': {
+          const updated = this.updateProp(op.index, op);
+          results.push({ index: i, op: op.op, propIndex: updated.index, name: updated.prop.name });
+          break;
+        }
         case 'remove_prop':
           results.push({ index: i, op: op.op, ...this.removeProp(op.index) });
           break;
@@ -904,6 +970,14 @@ export class Level {
         case 'paint_effect_rect':
           results.push({ index: i, op: op.op, paintedCells: this.paintEffectRect(op.effectIndex, op.x1, op.y1, op.x2, op.y2, op.value) });
           break;
+        case 'paint_effect_cells':
+          results.push({ index: i, op: op.op, paintedCells: this.paintEffectCells(op.effectIndex, op.cells) });
+          break;
+        case 'update_effect': {
+          const updated = this.updateEffect(op.effectIndex ?? op.index, op);
+          results.push({ index: i, op: op.op, effectIndex: updated.index, name: updated.effect.name });
+          break;
+        }
         case 'remove_effect':
           results.push({ index: i, op: op.op, ...this.removeEffect(op.index) });
           break;

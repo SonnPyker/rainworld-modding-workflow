@@ -1,8 +1,8 @@
-# rained-mcp — CLI & MCP Server for Rained Level Editor
+# rained-mcp — Headless Engine, CLI & 33-Tool MCP Server for Rained
 
-Standalone, zero-dependency **Node.js (v22+/v24+)** CLI (`rained-cli`) and Model Context Protocol stdio server (`rained-mcp`) for inspecting, creating, editing, visualizing, validating, and rendering Rain World rooms & regions with **Rained v2.5.1** and **Drizzle**.
+Standalone, zero-dependency **Node.js (v22+/v24+)** headless engine library, CLI (`rained-cli`), Model Context Protocol stdio server (`rained-mcp`, **33 tools**), and Arena Workbench launcher (`rained-workbench`, automatically delegating to the standalone **Rain World Arena Studio** at [`../apps/arena-studio/`](../apps/arena-studio/MANUAL.md) when built, with a lightweight Arena-only fallback) for end-to-end human-in-the-loop Rain World modding with **Rained v2.5.1** and **Drizzle**.
 
-> **Non-invasive by design:** Never modifies `rained/` source code or `rained_v2.5.1_win-x64/` binaries.
+> **Non-invasive by design:** Never modifies `rained/` source code, `rained_v2.5.1_win-x64/` binaries, or `Rain World\` core files. See [`../modding-knowledge/WORKFLOW.md`](../modding-knowledge/WORKFLOW.md) for the full 6-stage interactive workflow and [`../modding-knowledge/tools/rained-mcp-cli-guide.md`](../modding-knowledge/tools/rained-mcp-cli-guide.md) for full bilingual CLI/MCP docs.
 
 ---
 
@@ -12,12 +12,13 @@ Standalone, zero-dependency **Node.js (v22+/v24+)** CLI (`rained-cli`) and Model
 rained-mcp/
 ├── bin/
 │   ├── rained-cli.js           # CLI entry point (--json + pretty output)
-│   └── rained-mcp.js           # MCP JSON-RPC 2.0 stdio server (NDJSON + Content-Length)
+│   ├── rained-mcp.js           # MCP JSON-RPC 2.0 stdio server (NDJSON + Content-Length)
+│   └── rained-workbench.js     # Local Interactive Web Workbench CLI (http://127.0.0.1:<port>)
 ├── data/
 │   └── effects-builtin.json    # Official Drizzle effects metadata (exported from Rained)
 ├── lua-bridge/
-│   ├── rained_mcp_bridge.lua   # Optional non-invasive Rained GUI autoload bridge
-│   └── README.md               # Copy-install guide for live GUI control
+│   ├── rained_mcp_bridge.lua   # Optional non-invasive Rained GUI autoload bridge (two-way + pins)
+│   └── README.md               # Copy-install guide & verified Rained Lua autoload instructions
 ├── src/
 │   ├── config.js               # Auto-discovery of Rained, assets, Drizzle Data, Rain World
 │   ├── lingo/                  # Single-pass Lingo parser & Drizzle serializer
@@ -25,11 +26,15 @@ rained-mcp/
 │   ├── rwlz.js                 # Pure-Node ZIP reader/writer for .rwlz level archives
 │   ├── catalog/                # Materials (60+), Tiles, Props, Effects discovery & search
 │   ├── level/                  # Model, .txt/.rwlz format (\r endings!), Rain World node indexer,
-│   │                           # ASCII visualizer, QA linter, rendered parser, lightmap.js, sculpt.js
-│   ├── render/                 # drizzle.js (Rained.Console.exe) & preview.js (true-color LUT)
+│   │                           # ASCII visualizer, QA linter, rendered parser, lightmap.js,
+│   │                           # sculpt.js, playtest.js (Slugcat physics), diff.js (snapshot/diff)
+│   ├── render/                 # drizzle.js (Rained.Console.exe), preview.js (true-color LUT),
+│   │                           # mockup.js (<150ms 2D blockout PNG + Region topology SVG)
 │   ├── region/                 # world_XX.txt, properties.txt, map_XX.txt, locks.txt tools
-│   ├── bridge/client.js        # Atomic file-queue IPC client for Live Rained GUI
-│   ├── tools/index.js          # Shared 24-tool registry + JSON Schemas (CLI & MCP)
+│   ├── workbench/              # Standalone apps/arena-studio launcher + lightweight Arena fallback
+│   ├── workflow/               # state.js (.workflow/ state/pins/UAT) & deploy_uat.js (package/logs)
+│   ├── bridge/client.js        # Atomic file-queue IPC client, launcher & user event poller
+│   ├── tools/index.js          # Shared 33-tool registry + JSON Schemas (CLI & MCP)
 │   └── mcp/server.js           # MCP stdio JSON-RPC 2.0 server
 └── test/                       # Automated unit, integration, Drizzle render & MCP tests
 ```
@@ -59,6 +64,12 @@ node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room batch .\XX_
   {"op":"paint_effect_rect","effectIndex":0,"x1":16,"y1":33,"x2":54,"y2":36,"value":85}
 ]'
 
+# Static Slugcat traversal playtest (0-100 score + softlock/unreachable detection)
+node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room playtest .\XX_A01.txt
+
+# Instant <150ms 2D visual blockout PNG (no Drizzle needed!)
+node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room mockup .\XX_A01.txt --palette 0 --out .\mockup.png
+
 # Visualize room geometry as ASCII (no image tokens needed!)
 node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room ascii .\XX_A01.txt --playable-only
 
@@ -67,6 +78,17 @@ node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room lint .\XX_A
 
 # Render to game-ready Rain World .txt + 1400x800 screen PNG(s) via Rained.Console.exe
 node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room render .\XX_A01.txt --out-dir .\rendered
+
+# Launch Arena Studio (delegates to apps/arena-studio/ when built, or lightweight fallback)
+node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-workbench.js .\XX_A01.txt --rendered .\rendered
+
+# Snapshot & semantic diff before/after user hand-edits
+node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room snapshot .\XX_A01.txt save --label pre_coedit
+node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js room diff .\before.txt .\XX_A01.txt
+
+# Validate, package, safely deploy to StreamingAssets\mods\<id>\ and inspect Rain World logs
+node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js mod package .\my-mod --deploy
+node d:\Game\Rain-World-AnkerGames\rained-mcp\bin\rained-cli.js mod logs --mod author.my_mod
 ```
 
 ---
@@ -112,7 +134,7 @@ If you have downloaded a full Drizzle `Data/` directory, also add `"RAINED_DATA_
 
 ---
 
-## MCP Tools (21 Tools)
+## MCP Tools (33 Tools)
 
 | Category | Tool Name | Purpose |
 |---|---|---|
@@ -129,14 +151,26 @@ If you have downloaded a full Drizzle `Data/` directory, also add `"RAINED_DATA_
 | Room Write | `rained_room_edit_camera` | `add`, `move`, `remove`, `auto_tile` standard 70x40 cameras |
 | Room Write | `rained_room_edit_env` | Set water, sunlight/light angle, default material, seed, borders, or resize |
 | Room Write | `rained_room_batch` | Atomic batch execution of multiple room edits in one save |
+| Art & Light | `rained_room_edit_lightmap` | Chiaroscuro lightmap painting (`sun_shaft`, `overhang_shadow`, `dapple`, `blur`) |
+| Art & Light | `rained_room_sculpt` | Non-boxy terrain, arches, pillars, L2/L3 backdrop framing, ropes, edge-aware dressing |
+| Art & Light | `rained_room_preview` | True-color Rain World palette LUT preview PNG + `tasteMetrics` aesthetic scores |
+| Mockup & QA | `rained_room_mockup` | Instant `<150ms` 2D blockout PNG (with palette swatch & playtest overlay) + Region SVG |
+| Mockup & QA | `rained_room_playtest` | Static Slugcat traversal reachability simulator (0–100 score, softlock/gap detection) |
+| Co-Edit Sync | `rained_room_snapshot` | Save/list `.workflow/snapshots/` room revisions before/after user edits |
+| Co-Edit Sync | `rained_room_diff` | Semantic diff of geometry, tiles, props, effects, cameras, env & lightmap bounds |
 | QA & Render | `rained_room_lint` | Lint cameras, shortcuts, tile integrity, lightmap, catalog, and `world_XX.txt` parity |
 | QA & Render | `rained_room_render` | Run official `Rained.Console.exe --render` and verify output `.txt` + screen PNGs |
 | Region | `rained_region_world_inspect` | Parse `world_XX.txt` rooms, shelters, gates, creatures, conditional links |
 | Region | `rained_region_world_edit` | Init/upsert/remove rooms, connect rooms, add spawns/lineages/conditional links/bat blockages |
 | Region | `rained_region_validate` | Validate world link graph + verify entrance-index parity against all room files in `roomsDir` |
 | Region | `rained_region_file` | Inspect/edit `properties.txt`, `map_XX.txt`, and `gates/locks.txt` |
+| Workbench | `rained_workbench_start` | Start/status/stop standalone Arena Studio (`apps/arena-studio/`) or lightweight Arena fallback |
+| Workflow | `rained_workflow_state` | Manage `.workflow/` stages (`0_spec`..`5_uat_deploy`), gates, Feedback Pins & UAT items |
+| Deploy & UAT | `rained_mod_package` | Validate `modinfo.json`/parity, build 426x240 + 100x50 thumbs/C#, safely deploy to `StreamingAssets\mods\<id>\` |
+| Deploy & UAT | `rained_log_inspect` | Read-only inspection of `BepInEx\LogOutput.log`, `exceptionLog.txt` & `consoleLog.txt` |
 | Live Bridge | `rained_bridge_status` | Check if a live `Rained.exe` GUI session is listening |
-| Live Bridge | `rained_bridge_send` | Send undoable live commands to running `Rained.exe` via `lua-bridge/rained_mcp_bridge.lua` |
+| Live Bridge | `rained_bridge_launch` | Check Lua bridge install, launch `Rained.exe` with room file, or poll `user_saved`/`user_pin` events |
+| Live Bridge | `rained_bridge_send` | Send undoable live commands (`reload_level`, `focus_cell`, `get_level_summary`, effects/props, `batch`, etc.) |
 
 ---
 

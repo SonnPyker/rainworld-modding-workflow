@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rained Arena Workbench (Fallback) — Rain World Arena Co-Edit Studio</title>
+  <link rel="stylesheet" href="/ui.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" title="Rain World Arena Workbench (Fallback)">RW</div>
+        <div>
+          <div class="brand-title">Rained Arena Workbench</div>
+        </div>
+        <span id="hdr-room-pill" class="room-pill">Loading...</span>
+      </div>
+
+      <nav class="tab-nav" role="tablist">
+        <button class="tab-btn active" data-tab="blueprint" role="tab">
+          1 · Blueprint &amp; Co-Edit
+        </button>
+        <button class="tab-btn" data-tab="palette" role="tab">
+          2 · Live Palette Studio <span class="badge" id="badge-screens">0</span>
+        </button>
+        <button class="tab-btn" data-tab="review" role="tab">
+          3 · Diagnostics, Pins &amp; UAT
+          <span class="badge open" id="badge-open-pins">0</span>
+          <span class="badge" id="badge-playtest">--</span>
+        </button>
+      </nav>
+
+      <div class="top-status">
+        <span id="status-dirty" class="status-chip"><span class="dot"></span>Clean</span>
+        <span id="status-bridge" class="status-chip" title="Rained Live GUI Bridge status"><span class="dot"></span>Bridge: Offline</span>
+        <span id="status-lint" class="status-chip">Lint: --</span>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-area">
+      <!-- ================================================================
+           TAB 1: INTERACTIVE BLUEPRINT & CO-EDIT CANVAS
+           ================================================================ -->
+      <section id="tab-blueprint" class="tab-panel active">
+        <div class="action-bar">
+          <div class="action-group">
+            <button id="btn-undo" class="btn" disabled title="Undo last edit stroke (Ctrl+Z)">Undo</button>
+            <button id="btn-save" class="btn primary" disabled title="Save buffered edits to disk with automatic pre-edit snapshot (Ctrl+S)">Save to Disk</button>
+            <button id="btn-reload-state" class="btn" title="Reload room, pins, and diagnostics from disk">Reload Disk</button>
+            <div class="divider-v"></div>
+            <button id="btn-sync-rained" class="btn cyan" title="Reload active room inside live Rained GUI">Sync to Rained GUI</button>
+            <button id="btn-focus-rained" class="btn" title="Pan live Rained GUI camera to current canvas center">Focus Rained</button>
+            <button id="btn-render-drizzle" class="btn" title="Render current room with Rained.Console.exe (Drizzle)">Render Drizzle</button>
+          </div>
+          <div class="action-group">
+            <button id="btn-copy-feedback" class="btn cyan" title="Copy numbered open feedback pins + coordinates for pasting into AI chat">Copy AI Feedback Summary</button>
+          </div>
+        </div>
+
+        <!-- Left Tool Dock -->
+        <aside class="dock-left">
+          <div class="panel-section">
+            <div class="section-title">Tools</div>
+            <div class="tool-grid" id="tool-grid">
+              <button class="tool-btn active" data-tool="inspect"><span>Inspect</span><span class="kbd">V</span></button>
+              <button class="tool-btn" data-tool="pin"><span>Drop Pin</span><span class="kbd">P</span></button>
+              <button class="tool-btn" data-tool="solid"><span>Solid</span><span class="kbd">1</span></button>
+              <button class="tool-btn" data-tool="air"><span>Carve Air</span><span class="kbd">2</span></button>
+              <button class="tool-btn" data-tool="platform"><span>Platform</span><span class="kbd">3</span></button>
+              <button class="tool-btn" data-tool="slope"><span>Slope</span><span class="kbd">4</span></button>
+              <button class="tool-btn" data-tool="beam"><span>Pole/Beam</span><span class="kbd">5</span></button>
+              <button class="tool-btn" data-tool="light_sun"><span>Light Sun</span><span class="kbd">6</span></button>
+              <button class="tool-btn" data-tool="light_shadow"><span>Light Shd</span><span class="kbd">7</span></button>
+              <button class="tool-btn" data-tool="pan"><span>Pan View</span><span class="kbd">H</span></button>
+            </div>
+
+            <!-- Slope Sub-options -->
+            <div id="sub-slope" class="sub-options" style="display:none;">
+              <div class="section-title">Slope Corner</div>
+              <div class="seg-row" id="slope-seg">
+                <button class="seg-btn active" data-slope="4" title="Top-Left Solid (slope_right_down)">TL ◤</button>
+                <button class="seg-btn" data-slope="5" title="Top-Right Solid (slope_left_down)">TR ◥</button>
+                <button class="seg-btn" data-slope="2" title="Bottom-Left Solid (slope_right_up)">BL ◣</button>
+                <button class="seg-btn" data-slope="3" title="Bottom-Right Solid (slope_left_up)">BR ◢</button>
+              </div>
+            </div>
+
+            <!-- Beam Sub-options -->
+            <div id="sub-beam" class="sub-options" style="display:none;">
+              <div class="section-title">Beam Mode</div>
+              <div class="seg-row" id="beam-seg">
+                <button class="seg-btn active" data-beam="v" title="Vertical Pole">| V</button>
+                <button class="seg-btn" data-beam="h" title="Horizontal Beam">— H</button>
+                <button class="seg-btn" data-beam="both" title="Cross Pole">+ X</button>
+                <button class="seg-btn" data-beam="clear" title="Remove Beams">Clr</button>
+              </div>
+            </div>
+
+            <!-- Lightmap Brush Radius -->
+            <div id="sub-light" class="sub-options" style="display:none;">
+              <div class="field-row">
+                <span>Brush Radius</span>
+                <strong id="light-radius-val">2.5t</strong>
+              </div>
+              <input id="light-radius-slider" type="range" min="0.8" max="8" step="0.2" value="2.5">
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Active Edit Layer</div>
+            <div class="seg-row" id="layer-seg">
+              <button class="seg-btn active" data-layer="1">L1</button>
+              <button class="seg-btn" data-layer="2">L2</button>
+              <button class="seg-btn" data-layer="3">L3</button>
+            </div>
+            <label class="check-row"><span>Show Layer 1 (Play)</span><input type="checkbox" id="vis-l1" checked></label>
+            <label class="check-row"><span>Show Layer 2 (Mid)</span><input type="checkbox" id="vis-l2" checked></label>
+            <label class="check-row"><span>Show Layer 3 (Far)</span><input type="checkbox" id="vis-l3" checked></label>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Overlays</div>
+            <label class="check-row"><span>Cameras (70×40)</span><input type="checkbox" id="ov-cameras" checked></label>
+            <label class="check-row"><span>Lightmap Shadows</span><input type="checkbox" id="ov-lightmap" checked></label>
+            <label class="check-row"><span>Playtest Reachability</span><input type="checkbox" id="ov-playtest"></label>
+            <label class="check-row"><span>Shortcuts &amp; Nodes</span><input type="checkbox" id="ov-nodes" checked></label>
+            <label class="check-row"><span>Feedback Pins</span><input type="checkbox" id="ov-pins" checked></label>
+            <label class="check-row"><span>Tile Grid &amp; Border</span><input type="checkbox" id="ov-grid" checked></label>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Environment</div>
+            <label class="check-row"><span>Water Enabled</span><input type="checkbox" id="env-has-water"></label>
+            <div class="field-row">
+              <span>Water Level</span>
+              <input type="number" id="env-water-level" min="0" max="200" value="0" style="width:72px;">
+            </div>
+            <label class="check-row"><span>Sunlight Enabled</span><input type="checkbox" id="env-sunlight" checked></label>
+            <button id="btn-apply-env" class="btn sm">Queue Env Change</button>
+          </div>
+        </aside>
+
+        <!-- Center Interactive Canvas -->
+        <div class="canvas-viewport" id="blueprint-viewport">
+          <canvas id="blueprint-canvas"></canvas>
+          <div class="canvas-zoom-hud">
+            <button id="btn-zoom-out" class="btn sm">−</button>
+            <button id="btn-zoom-fit" class="btn sm">Fit</button>
+            <button id="btn-zoom-in" class="btn sm">+</button>
+          </div>
+          <div class="canvas-hud" id="canvas-hud">
+            <span>Tile: <strong id="hud-xy">--, --</strong></span>
+            <span>Layer: <strong id="hud-layer">L1</strong></span>
+            <span>Zoom: <strong id="hud-zoom">100%</strong></span>
+          </div>
+
+          <!-- Drop Pin Popover -->
+          <div id="pin-popover" class="pin-popover">
+            <div class="pin-popover-head">
+              <span id="pin-pop-coord">Pin @ (0, 0) L1</span>
+              <button id="pin-pop-close" class="btn sm">✕</button>
+            </div>
+            <select id="pin-pop-cat">
+              <option value="geometry">geometry</option>
+              <option value="playability">playability</option>
+              <option value="lighting">lighting</option>
+              <option value="aesthetics">aesthetics</option>
+              <option value="shortcut">shortcut</option>
+              <option value="prop">prop</option>
+              <option value="general" selected>general</option>
+            </select>
+            <textarea id="pin-pop-text" rows="3" placeholder="Describe the change or issue at this tile..."></textarea>
+            <div style="display:flex; gap:6px; justify-content:flex-end;">
+              <button id="pin-pop-cancel" class="btn sm">Cancel</button>
+              <button id="pin-pop-save" class="btn sm primary">Drop Pin</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Inspector Sidebar -->
+        <aside class="dock-right">
+          <div class="panel-section">
+            <div class="section-title">Cell Inspector</div>
+            <div class="kv-grid" id="cell-inspector">
+              <span class="kv-k">Coords</span><span class="kv-v" id="insp-xy">--</span>
+              <span class="kv-k">L1 Geo</span><span class="kv-v" id="insp-l1">--</span>
+              <span class="kv-k">L2 Geo</span><span class="kv-v" id="insp-l2">--</span>
+              <span class="kv-k">L3 Geo</span><span class="kv-v" id="insp-l3">--</span>
+              <span class="kv-k">Objects</span><span class="kv-v" id="insp-obj">--</span>
+              <span class="kv-k">Material</span><span class="kv-v" id="insp-mat">--</span>
+              <span class="kv-k">Playtest</span><span class="kv-v" id="insp-pt">--</span>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">
+              <span>Room Summary</span>
+              <span id="insp-snap-count" class="badge">0 snaps</span>
+            </div>
+            <div class="kv-grid">
+              <span class="kv-k">Size</span><span class="kv-v" id="sum-size">--</span>
+              <span class="kv-k">Cameras</span><span class="kv-v" id="sum-cams">--</span>
+              <span class="kv-k">Exits/Dens</span><span class="kv-v" id="sum-nodes">--</span>
+              <span class="kv-k">Tiles/Props</span><span class="kv-v" id="sum-art">--</span>
+              <span class="kv-k">Effects</span><span class="kv-v" id="sum-fx">--</span>
+              <span class="kv-k">Sunlit%</span><span class="kv-v" id="sum-light">--</span>
+            </div>
+          </div>
+
+          <div class="panel-section" style="flex:1; min-height:140px;">
+            <div class="section-title">
+              <span>Feedback Pins</span>
+              <span id="side-pin-count" class="badge open">0</span>
+            </div>
+            <div id="side-pins-list" class="mini-list"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           TAB 2: LIVE 60 FPS PALETTE & BEFORE/AFTER STUDIO
+           ================================================================ -->
+      <section id="tab-palette" class="tab-panel">
+        <aside class="palette-controls">
+          <div class="panel-section">
+            <div class="section-title">Rendered Screen</div>
+            <select id="pal-screen-select"></select>
+            <div style="display:flex; gap:6px;">
+              <button id="btn-tab2-render" class="btn sm cyan" style="flex:1;">Render Drizzle</button>
+              <button id="btn-tab2-refresh" class="btn sm">Refresh</button>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Rain World Palette LUT (60 FPS)</div>
+            <div class="field-row">
+              <span>Primary Palette</span>
+              <strong id="pal-primary-label">0</strong>
+            </div>
+            <select id="pal-primary-select"></select>
+
+            <div class="field-row" style="margin-top:4px;">
+              <span>Fade Palette</span>
+              <strong id="pal-fade-label">None</strong>
+            </div>
+            <select id="pal-fade-select"></select>
+
+            <div class="field-row">
+              <span>Fade Strength</span>
+              <strong id="pal-fade-val">0%</strong>
+            </div>
+            <input id="pal-fade-slider" type="range" min="0" max="100" step="1" value="0">
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Effect Colors &amp; Atmosphere</div>
+            <div class="field-row"><span>Effect Color A</span></div>
+            <select id="pal-eca-select"></select>
+            <div class="field-row"><span>Effect Color B</span></div>
+            <select id="pal-ecb-select"></select>
+
+            <div class="field-row" style="margin-top:4px;">
+              <span>Darkness / Cycle</span>
+              <strong id="pal-dark-val">0%</strong>
+            </div>
+            <input id="pal-dark-slider" type="range" min="0" max="100" step="1" value="0">
+            <div class="seg-row" id="dark-presets">
+              <button class="seg-btn active" data-dark="0">Day</button>
+              <button class="seg-btn" data-dark="50">Dusk</button>
+              <button class="seg-btn" data-dark="100">Night</button>
+            </div>
+
+            <div class="field-row" style="margin-top:4px;">
+              <span>Depth Fog</span>
+              <strong id="pal-fog-val">8%</strong>
+            </div>
+            <input id="pal-fog-slider" type="range" min="0" max="30" step="1" value="8">
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Before / After Comparison</div>
+            <div class="seg-row" id="compare-mode-seg">
+              <button class="seg-btn active" data-mode="split">Split</button>
+              <button class="seg-btn" data-mode="rendered">Rendered</button>
+              <button class="seg-btn" data-mode="blueprint">Blueprint</button>
+              <button class="seg-btn" data-mode="raw">Raw</button>
+            </div>
+            <div class="field-row" style="margin-top:2px;">
+              <span>Left Source</span>
+              <select id="compare-left-src" style="width:128px;">
+                <option value="blueprint" selected>Blueprint Overlay</option>
+                <option value="raw">Raw Drizzle Depth</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <span>Split Position</span>
+              <strong id="compare-pos-val">50%</strong>
+            </div>
+            <input id="compare-pos-slider" type="range" min="0" max="100" step="1" value="50">
+          </div>
+        </aside>
+
+        <div class="palette-stage">
+          <div class="metrics-bar">
+            <div class="metric-group" id="taste-metrics-group">
+              <span class="metric-badge" id="tm-sky">Sky: <strong>--%</strong></span>
+              <span class="metric-badge" id="tm-layers">L1:L2:L3 <strong>-- : -- : --</strong></span>
+              <span class="metric-badge" id="tm-sunlit">Sunlit: <strong>--%</strong></span>
+              <span class="metric-badge" id="tm-bands">C0/C1/C2: <strong>--/--/--</strong></span>
+              <span class="metric-badge" id="tm-fx">Effect: <strong>--%</strong></span>
+            </div>
+            <div class="metric-group">
+              <span class="metric-badge" id="tm-perf">LUT: <strong>-- ms</strong></span>
+            </div>
+          </div>
+
+          <div class="compare-wrapper" id="compare-wrapper">
+            <div id="palette-empty" class="empty-state">
+              <strong style="color:var(--amber); font-size:14px;">No Rendered Drizzle Screen Found</strong>
+              <span>Click <b>Render Drizzle</b> to generate <code>&lt;room&gt;_1.png</code> and audition all 36+ Rain World palettes live at 60 FPS.</span>
+              <button id="btn-empty-render" class="btn primary">Render Drizzle Now</button>
+            </div>
+
+            <div id="compare-frame" class="compare-frame" style="display:none;">
+              <canvas id="canvas-rendered" width="1400" height="800"></canvas>
+              <canvas id="canvas-before" width="1400" height="800"></canvas>
+              <div id="compare-label-left" class="compare-label left">Blueprint Overlay</div>
+              <div id="compare-label-right" class="compare-label right">Palette 0</div>
+              <div id="compare-divider" class="compare-divider" style="left:50%;">
+                <div class="compare-handle">⇆</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="palette-swatch-bar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <canvas id="palette-lut-canvas" width="32" height="16"></canvas>
+              <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-1);" id="pal-swatch-info">
+                Active LUT 32×16
+              </div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-2);" id="pal-screen-info">
+              No screen loaded
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 3: DIAGNOSTICS, REVIEW PINS & ARENA UAT CHECKLIST
+           ================================================================ -->
+      <section id="tab-review" class="tab-panel">
+        <div class="review-left">
+          <div class="review-subbar">
+            <strong style="font-size:12px; text-transform:uppercase; letter-spacing:0.06em;">Arena Lint &amp; Playtest Diagnostics</strong>
+            <span id="review-left-meta" style="font-family:var(--font-mono); font-size:11px; color:var(--text-2);"></span>
+          </div>
+
+          <div class="review-left-body">
+            <!-- Diagnostics Pane -->
+            <div id="pane-diagnostics" class="diag-scroll">
+              <div class="score-banner">
+                <div class="score-card">
+                  <div class="section-title">Playability Score</div>
+                  <div class="score-big" id="diag-pt-score">--</div>
+                  <div style="font-size:11.5px; color:var(--text-2); margin-top:3px;" id="diag-pt-summary">Checking playtest module...</div>
+                </div>
+                <div class="score-card">
+                  <div class="section-title">Room Linter</div>
+                  <div class="score-big" id="diag-lint-status">--</div>
+                  <div style="font-size:11.5px; color:var(--text-2); margin-top:3px;" id="diag-lint-summary">--</div>
+                </div>
+              </div>
+              <div class="section-title" style="margin-top:4px;">Issues (Click coordinate to jump on Tab 1)</div>
+              <div id="diag-issues-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-right">
+          <!-- Spatial Review Pins Manager -->
+          <div class="split-pane">
+            <div class="pane-head">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong style="font-size:12px; text-transform:uppercase; letter-spacing:0.06em;">Spatial Review Pins</strong>
+                <div class="seg-row" id="pin-filter-seg" style="width:170px;">
+                  <button class="seg-btn active" data-filter="all">All</button>
+                  <button class="seg-btn" data-filter="open">Open</button>
+                  <button class="seg-btn" data-filter="resolved">Done</button>
+                </div>
+              </div>
+              <button id="btn-tab3-copy" class="btn sm cyan">Copy AI Summary</button>
+            </div>
+            <div id="tab3-pins-list" class="pane-scroll"></div>
+          </div>
+
+          <!-- UAT Checklist -->
+          <div class="split-pane" style="border-bottom:none;">
+            <div class="pane-head">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <strong style="font-size:12px; text-transform:uppercase; letter-spacing:0.06em;">UAT Checklist</strong>
+                <div class="progress-track"><div id="uat-progress-fill" class="progress-fill" style="width:0%;"></div></div>
+                <span id="uat-progress-text" style="font-family:var(--font-mono); font-size:11px; color:var(--text-1);">0/0</span>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button id="btn-uat-add" class="btn sm">+ Check</button>
+                <button id="btn-uat-reset" class="btn sm">Reset</button>
+              </div>
+            </div>
+            <div id="tab3-uat-list" class="pane-scroll"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER STATUS BAR -->
+    <footer class="statusbar">
+      <span id="footer-path">Target: --</span>
+      <span id="footer-hint">Wheel: Zoom · Mid/Right-Drag or Space+Drag: Pan · Ctrl+Z: Undo · Ctrl+S: Save</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- Copy Summary Modal Fallback -->
+  <div id="copy-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <strong style="color:var(--amber);">AI Feedback Summary (Ready to Paste into Chat)</strong>
+        <button id="copy-modal-close" class="btn sm">Close</button>
+      </div>
+      <textarea id="copy-modal-text" readonly></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="copy-modal-copy" class="btn primary">Copy to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/ui.js" type="module"></script>
+</body>
+</html>
