@@ -215,6 +215,123 @@ function getEffectiveRenderScale(project: CreatureProject, scaleOverride?: numbe
   return baseScale;
 }
 
+interface ModularBeastParts {
+  prefix: string;
+  headClosed: HTMLImageElement;
+  headOpen: HTMLImageElement;
+  mane: HTMLImageElement | null;
+  bodySegments: HTMLImageElement[]; // Ordered Rear -> Front (Body2, Body1, Body0)
+  foreUpper: HTMLImageElement;
+  foreLower: HTMLImageElement;
+  hindUpper: HTMLImageElement;
+  hindLower: HTMLImageElement;
+  tailBase: HTMLImageElement | null; // Optional feathered shaggy root ruff
+  tailTip: HTMLImageElement;         // Original flame/whip tip grafted cleanly onto smooth procedural tail shaft!
+}
+
+const tintedSpriteCache = new Map<string, HTMLCanvasElement>();
+
+function getTintedModularSprite(img: HTMLImageElement, shade: number): HTMLCanvasElement {
+  const bucket = Math.round(clamp(shade, 0.25, 1.0) * 40) / 40;
+  const key = `${img.src}|${bucket.toFixed(3)}`;
+  const cached = tintedSpriteCache.get(key);
+  if (cached) return cached;
+
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (ctx) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(img, 0, 0, w, h);
+    if (bucket < 0.99) {
+      const id = ctx.getImageData(0, 0, w, h);
+      const d = id.data;
+      // Slightly cool atmospheric depth darkening for back tails / far limbs
+      const rMul = bucket * 0.94;
+      const gMul = bucket * 0.96;
+      const bMul = bucket * 1.01;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 128) continue;
+        d[i] = Math.round(d[i] * rMul);
+        d[i + 1] = Math.round(d[i + 1] * gMul);
+        d[i + 2] = Math.min(255, Math.round(d[i + 2] * bMul));
+      }
+      ctx.putImageData(id, 0, 0);
+    }
+  }
+  if (tintedSpriteCache.size > 160) tintedSpriteCache.clear();
+  tintedSpriteCache.set(key, c);
+  return c;
+}
+
+function resolveModularBeastParts(project: CreatureProject): ModularBeastParts | null {
+  const ms = project.anatomy.modularSprites;
+  if (!ms?.enabled) return null;
+  if (project.id === 'chalkjaw-stalker' || project.modId === 'chalkjaw-stalker') return null;
+
+  const headFile = ms.headClosedFile || '';
+  const match = headFile.match(/^([A-Za-z0-9_-]+?)HeadClosed\.png$/i);
+  if (!match) return null;
+  const prefix = match[1];
+  if (prefix.toLowerCase() === 'chalkjaw') return null;
+
+  const load = (file: string) =>
+    getOrLoadSpriteImage(
+      `modular-beast:${project.id}:${file}`,
+      API_ROUTES.PROJECT_SPRITE_FILE(project.id, file),
+    );
+
+  const headClosed = load(headFile);
+  const headOpen = load(ms.headOpenFile || `${prefix}HeadOpen.png`);
+  const mane = load(ms.carapacePlateFile || `${prefix}Mane.png`);
+  const foreUpper = load(`${prefix}ForeUpper.png`);
+  const foreLower = load(`${prefix}ForeLower.png`);
+  const hindUpper = load(`${prefix}HindUpper.png`);
+  const hindLower = load(`${prefix}HindLower.png`);
+  const tailBase = load(`${prefix}TailBase.png`);
+  const tailTip = load(ms.tailTipFile || `${prefix}TailTip.png`);
+
+  // Order body slices Rear -> Front (Body2 -> Body1 -> Body0)
+  const rawBodyFiles = (ms.carapacePlateFiles && ms.carapacePlateFiles.length > 0)
+    ? [...ms.carapacePlateFiles].reverse()
+    : [`${prefix}Body2.png`, `${prefix}Body1.png`, `${prefix}Body0.png`];
+  const bodySegments: HTMLImageElement[] = [];
+  for (const bf of rawBodyFiles) {
+    const img = load(bf);
+    if (img) bodySegments.push(img);
+  }
+
+  if (
+    !headClosed ||
+    !headOpen ||
+    !foreUpper ||
+    !foreLower ||
+    !hindUpper ||
+    !hindLower ||
+    !tailTip ||
+    bodySegments.length < rawBodyFiles.length
+  ) {
+    return null;
+  }
+
+  return {
+    prefix,
+    headClosed,
+    headOpen,
+    mane,
+    bodySegments,
+    foreUpper,
+    foreLower,
+    hindUpper,
+    hindLower,
+    tailBase,
+    tailTip,
+  };
+}
+
 function isChalkjawModularProject(project: CreatureProject): boolean {
   return (
     Boolean(project.anatomy.modularSprites?.enabled) ||
@@ -2389,8 +2506,10 @@ function finalizeModularPixelBuffer(
     let r = data[i];
     let g = data[i + 1];
     let b = data[i + 2];
-    // Preserve burnt-ochre eye glint cleanly against dark rooms
-    const isWarmEye = r > 150 && g > 65 && g < 168 && b < 88 && r - b > 55;
+    // Preserve warm ochre OR glowing crimson predator eyes cleanly against dark rooms
+    const isWarmEye =
+      (r > 150 && g > 65 && g < 168 && b < 88 && r - b > 55) ||
+      (r > 140 && g < 92 && b < 92 && r - g > 55);
     const luma = 0.299 * r + 0.587 * g + 0.114 * b;
 
     if (isWarmEye) {
@@ -2578,6 +2697,466 @@ function drawChalkjawModularLeg(
  *  - **Quadruped Stalker** (`skeletonRig !== 'skullcrawler'`): 4-limb feline quadruped climber.
  * All parts scale identically by `getEffectiveLocomotionRig(project).rigScale` (0.5x..3.0x).
  */
+/**
+ * Generic 1:1 PPU Articulated Multi-Tail Quadruped Beast Renderer (Kyuubi & all future modular beasts!).
+ * Renders full modular 2-bone IK sprite limbs (ForeUpper/Lower, HindUpper/Lower), feathered torso slices,
+ * neck mane, eye-locked roaring head, and ALL `tail` appendages from `project.anatomy.appendages`
+ * (e.g. 9 independent depth-layered physical tails fanning in back/front layers!).
+ */
+function renderModularBeastToMain(
+  targetCtx: CanvasRenderingContext2D,
+  project: CreatureProject,
+  parts: ModularBeastParts,
+  sim: CreatureSimState,
+  floorY: number,
+  roomColors: RainWorldPaletteColors,
+  options: RenderViewportOptions,
+  cursor: CursorTarget,
+  emissiveDots: CrispEmissiveDot[],
+): WorldChunkPos[] {
+  if (!actorBufferCanvas) {
+    actorBufferCanvas = document.createElement('canvas');
+    actorBufferCanvas.width = ACTOR_BUF_W;
+    actorBufferCanvas.height = ACTOR_BUF_H;
+  }
+  const actCtx = actorBufferCanvas.getContext('2d', { willReadFrequently: true });
+  if (!actCtx) return [];
+
+  actCtx.clearRect(0, 0, ACTOR_BUF_W, ACTOR_BUF_H);
+  actCtx.imageSmoothingEnabled = false;
+
+  const rig = getEffectiveLocomotionRig(project);
+  const rs = getEffectiveRenderScale(project);
+  const f = sim.facing >= 0 ? 1 : -1;
+  const facingLeft = f < 0;
+  const state = options.animationState;
+  const centerWorldX = Math.round(sim.posX);
+  const centerWorldY = Math.round(sim.posY);
+  const bufOffX = ACTOR_BUF_CX - centerWorldX;
+  const bufOffY = ACTOR_BUF_CY - centerWorldY;
+  const floorLocalY = floorY + bufOffY;
+
+  const DEG2RAD = Math.PI / 180;
+  const breath = state === 'stunned' ? 0 : Math.sin(sim.time * 2.8) * 1.4 * rs;
+  const moveFactor = clamp(Math.abs(sim.velX) / 55, 0, 1.3);
+  const gaitFreq = state === 'hunt' ? 10.5 : state === 'move' ? 7.2 : 2.2;
+  const gaitPhase = sim.time * gaitFreq;
+  const strike = state === 'hunt' ? Math.pow(Math.max(0, Math.sin(sim.lungePhase)), 3) : 0;
+  const flare =
+    state === 'stunned' ? 0.05 : state === 'hunt' ? 1.0 : state === 'move' ? 0.45 : 0.32;
+  const crouch =
+    state === 'stunned' ? 16 * rs : state === 'hunt' ? (strike < 0.2 ? 4 * rs : -3 * strike * rs) : 0;
+  const lungeExt = (state === 'hunt' ? strike * 9 : cursor.clickPulse * 5) * rs;
+
+  // Derive native sprite scale automatically from head width (supports both standard & 1.62x Colossal Boss sprites!)
+  const bodyScale = clamp((parts.headClosed.naturalWidth || parts.headClosed.width) / 37, 0.75, 2.5);
+  const s = rs * bodyScale;
+
+  // 5-chunk quadruped boss spine positioned strictly above floorLocalY matching exact extracted chords
+  const standH = (state === 'stunned' ? 14 : 31.5) * s;
+  const rumpY = floorLocalY - standH + crouch * 0.4 * bodyScale;
+  const bob = state === 'move' || state === 'hunt' ? Math.sin(gaitPhase * 2) * 2.2 * s : 0;
+
+  const rump = { x: ACTOR_BUF_CX - f * 24 * s, y: rumpY + bob * 0.5 };
+  const mid = { x: rump.x + f * 16.4 * s, y: rump.y - 3.6 * s + breath * 0.6 * bodyScale + bob };
+  const shld = { x: mid.x + f * 16.3 * s, y: mid.y + 0.3 * s + breath * bodyScale + bob * 0.8 + crouch * 0.4 * bodyScale };
+  const neck = {
+    x: shld.x + f * (15.2 * s + lungeExt * 0.45 * bodyScale),
+    y: shld.y - (state === 'hunt' ? 7.2 : 4.8) * s + breath * 0.7 * bodyScale,
+  };
+  const head = {
+    x: neck.x + f * (14.8 * s + lungeExt * 0.55 * bodyScale),
+    y: neck.y - (state === 'hunt' ? 5.2 : 4.0) * s + breath * 0.5 * bodyScale,
+  };
+
+  const drawOriented = (
+    src: HTMLImageElement | HTMLCanvasElement,
+    px: number,
+    py: number,
+    ax: number,
+    ayRw: number,
+    rotRad: number,
+    sx: number,
+    sy: number,
+  ) => {
+    const w = Math.round(src.width * rs);
+    const h = Math.round(src.height * rs);
+    actCtx.save();
+    actCtx.imageSmoothingEnabled = false;
+    actCtx.translate(Math.round(px), Math.round(py));
+    actCtx.rotate(rotRad);
+    actCtx.scale(sx, sy);
+    actCtx.drawImage(src, -Math.round(ax * w), -Math.round((1 - ayRw) * h), w, h);
+    actCtx.restore();
+  };
+
+  const solveIkCanvas = (
+    root: { x: number; y: number },
+    target: { x: number; y: number },
+    l1: number,
+    l2: number,
+    bendSign: number,
+  ) => {
+    const dx = target.x - root.x;
+    const dy = target.y - root.y;
+    const rawDist = Math.hypot(dx, dy);
+    const dist = clamp(rawDist, Math.abs(l1 - l2) + 0.5, l1 + l2 - 0.25);
+    const nx = rawDist > 1e-4 ? dx / rawDist : 0;
+    const ny = rawDist > 1e-4 ? dy / rawDist : 1;
+    const cosA = clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1);
+    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    // Perpendicular in Y-down canvas: (-ny, nx)
+    const perpX = -ny * bendSign;
+    const perpY = nx * bendSign;
+    return {
+      x: root.x + nx * l1 * cosA + perpX * l1 * sinA,
+      y: root.y + ny * l1 * cosA + perpY * l1 * sinA,
+    };
+  };
+
+  // Build N modular tails matching project.anatomy.appendages (for Kyuubi: all 9 tails!)
+  const tailAppendages = project.anatomy.appendages.filter((a) => a.type === 'tail');
+  const tailCount = Math.max(1, tailAppendages.length);
+  const backCount = Math.ceil(tailCount / 2);
+
+  // Interleaved back (0..backCount-1) and front (backCount..tailCount-1) fan angles in RW deg from rear horizontal
+  const buildTailSpecs = () => {
+    const specs: Array<{
+      isBack: boolean;
+      calmDeg: number;
+      flareDeg: number;
+      shade: number;
+      lenMul: number;
+      idx: number;
+    }> = [];
+    if (tailCount === 9) {
+      const calm = [64, 46, 28, 10, -7, 55, 37, 19, 2];
+      const fl = [74, 54, 34, 15, -5, 64, 44, 24, 5];
+      const sh = [0.58, 0.64, 0.68, 0.64, 0.58, 0.9, 0.98, 0.95, 0.88];
+      const lm = [0.98, 1.02, 1.04, 1.0, 0.95, 1.0, 1.04, 1.02, 0.96];
+      for (let i = 0; i < 9; i++) {
+        specs.push({
+          isBack: i < 5,
+          calmDeg: calm[i],
+          flareDeg: fl[i],
+          shade: sh[i],
+          lenMul: lm[i],
+          idx: i,
+        });
+      }
+    } else {
+      for (let i = 0; i < tailCount; i++) {
+        const isBack = i < backCount;
+        const tNorm = tailCount === 1 ? 0.5 : i / (tailCount - 1);
+        const deg = lerp(70, -6, tNorm);
+        specs.push({
+          isBack,
+          calmDeg: deg,
+          flareDeg: deg + 12,
+          shade: isBack ? 0.64 : 0.94,
+          lenMul: 1.04 - Math.abs(tNorm - 0.35) * 0.14,
+          idx: i,
+        });
+      }
+    }
+    return specs;
+  };
+
+  const tailSpecs = buildTailSpecs();
+  const baseFurRgb = hexToRgb(project.anatomy.palette.bodyColor || '#e9edf2');
+  const accentFurRgb = hexToRgb(project.anatomy.palette.accentColor || '#8b98aa');
+
+  // Helper: shade RGB by atmospheric depth factor -> crisp hex
+  const shadedHex = (rgb: [number, number, number], shade: number, extraMul = 1.0): string => {
+    const r = Math.round(clamp(rgb[0] * shade * 0.94 * extraMul, 0, 255));
+    const g = Math.round(clamp(rgb[1] * shade * 0.96 * extraMul, 0, 255));
+    const b = Math.round(clamp(rgb[2] * shade * 1.01 * extraMul, 0, 255));
+    return `rgb(${r},${g},${b})`;
+  };
+
+  // Helper: draw silky continuous variable-width polygon strip along polyline (ZERO step-kinks!)
+  const drawVariableFurStrip = (
+    pts: Array<{ x: number; y: number }>,
+    radii: number[],
+    fill: string,
+    dorsalBias = 0,
+  ) => {
+    const leftEdge: Array<{ x: number; y: number }> = [];
+    const rightEdge: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < pts.length; i++) {
+      const prev = pts[Math.max(0, i - 1)];
+      const next = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = next.x - prev.x;
+      const dy = next.y - prev.y;
+      const mag = Math.hypot(dx, dy) || 1;
+      // Normal pointing visually UPWARD (smaller Y in Canvas Y-down) for consistent dorsal lighting
+      let nx = -dy / mag;
+      let ny = dx / mag;
+      if (ny > 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+      const r = radii[i];
+      const cx = pts[i].x + nx * dorsalBias;
+      const cy = pts[i].y + ny * dorsalBias;
+      leftEdge.push({ x: cx + nx * r, y: cy + ny * r });
+      rightEdge.push({ x: cx - nx * r, y: cy - ny * r });
+    }
+    actCtx.beginPath();
+    actCtx.moveTo(leftEdge[0].x, leftEdge[0].y);
+    for (let i = 1; i < leftEdge.length; i++) actCtx.lineTo(leftEdge[i].x, leftEdge[i].y);
+    for (let i = rightEdge.length - 1; i >= 0; i--) actCtx.lineTo(rightEdge[i].x, rightEdge[i].y);
+    actCtx.closePath();
+    actCtx.fillStyle = fill;
+    actCtx.fill();
+  };
+
+  // Plush silky 7-node procedural fox tail + original root fur tuft + original flame tip (ZERO elbow kinks!)
+  const tailRadiiBase = [8.5, 11.4, 12.2, 10.4, 7.2, 4.4, 2.7];
+  const segStepBase = 14.2; // Flowing S-curved 9-tail halo keeping all 9 flame tips framed cleanly!
+
+  const drawSingleModularTail = (spec: (typeof tailSpecs)[number]) => {
+    const baseFan = lerp(spec.calmDeg, spec.flareDeg, flare);
+    const swayAmp = state === 'stunned' ? 1.5 : 4.5 + flare * 5.0 + strike * 11.0;
+    const waveSpeed = state === 'hunt' ? 5.4 : state === 'move' ? 3.6 : 2.0;
+    const phase = sim.time * waveSpeed + spec.idx * 0.78;
+
+    const p0 = {
+      x: rump.x - f * 4 * s,
+      y: rump.y + (spec.isBack ? 1.5 : -0.8) * s,
+    };
+    const pts: Array<{ x: number; y: number }> = [p0];
+    const stepLen = segStepBase * spec.lenMul * s;
+    for (let i = 1; i <= 6; i++) {
+      const u = i / 6;
+      // Silky kitsune S-curve: arches upward near rump, sweeps gracefully backward/outward, curls up at flame tip!
+      const highBias = (baseFan - 25) * 0.42;
+      const archCurve =
+        state === 'stunned'
+          ? -24 * u
+          : (14 - highBias * 0.55) * Math.sin(u * Math.PI)
+            - (18 + Math.max(0, highBias)) * u * u
+            + 12 * Math.pow(u, 3)
+            + Math.sin(phase - i * 0.58) * swayAmp * (0.30 + 0.90 * u);
+      const deg = (state === 'stunned' ? -12 + spec.idx * 2 : baseFan) + archCurve;
+      const rad = deg * DEG2RAD;
+      const prev = pts[pts.length - 1];
+      let nx = prev.x - f * Math.cos(rad) * stepLen;
+      let ny = prev.y - Math.sin(rad) * stepLen;
+      if (ny > floorLocalY - 4 * rs) ny = floorLocalY - 4 * rs;
+      pts.push({ x: nx, y: ny });
+    }
+
+    const rOuter = tailRadiiBase.map((r) => r * s * 0.76 + 1.4);
+    const rMain = tailRadiiBase.map((r) => r * s * 0.72);
+    const rLight = tailRadiiBase.map((r) => r * s * 0.44);
+
+    // 1) Crisp 3-tone Rain World procedural furry tail body (subtle slate edge -> cool underside -> bright white dorsal fur!)
+    drawVariableFurStrip(pts, rOuter, shadedHex(accentFurRgb, spec.shade, 0.72), 0);
+    drawVariableFurStrip(pts, rMain, shadedHex(accentFurRgb, spec.shade, 1.08), 0);
+    drawVariableFurStrip(pts, rLight, shadedHex(baseFurRgb, spec.shade, 1.02), 2.1 * s * 0.7);
+
+    // 2) Graft ORIGINAL shaggy feathered root tuft (KyuubiTailBase) cleanly at rump origin
+    if (parts.tailBase) {
+      const dx0 = pts[1].x - pts[0].x;
+      const dy0 = pts[1].y - pts[0].y;
+      const flipY0 = dx0 < 0;
+      const ang0 = Math.atan2(dy0, dx0);
+      const rootImg = getTintedModularSprite(parts.tailBase, spec.shade);
+      drawOriented(rootImg, pts[0].x, pts[0].y, 0.14, 0.5, ang0, 1, flipY0 ? -1 : 1);
+    }
+
+    // 3) Graft ORIGINAL flame-licked tip (KyuubiTailTip) seamlessly onto final node tangent!
+    const a = pts[5];
+    const b = pts[6];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const flipY = dx < 0;
+    const canvasAng = Math.atan2(dy, dx);
+    const tipRestRad = 20.75 * DEG2RAD;
+    const tipRot = flipY ? canvasAng - tipRestRad : canvasAng + tipRestRad;
+    const tipImg = getTintedModularSprite(parts.tailTip, spec.shade);
+    drawOriented(tipImg, b.x - dx * 0.14, b.y - dy * 0.14, 0.0638, 0.1563, tipRot, 1, flipY ? -1 : 1);
+
+    // Subtle warm tail-flame ember pinpoint in dark rooms
+    if (options.darkness > 0.35 && options.lightGlow > 0.1) {
+      emissiveDots.push({
+        x: Math.round(b.x + dx * 1.1 - bufOffX),
+        y: Math.round(b.y + dy * 1.1 - bufOffY),
+        w: 2,
+        h: 2,
+        color: '#f2dfb0',
+      });
+    }
+  };
+
+  const drawModular2BoneLimb = (isFore: boolean, isFar: boolean, legPhase: number) => {
+    const host = isFore ? shld : rump;
+    const root = isFore
+      ? { x: host.x + f * (isFar ? 4.5 : -1.5) * s, y: host.y + (isFar ? 2.0 : 4.5) * s }
+      : { x: host.x + f * (isFar ? 4.0 : -2.0) * s, y: host.y + (isFar ? 1.0 : 3.0) * s };
+
+    const strideAmp = (isFore ? 11.5 : 10.5) * clamp(rig.strideReach, 0.5, 2.0) * s;
+    const swing =
+      state === 'move' || state === 'hunt'
+        ? Math.sin(legPhase) * strideAmp * Math.max(0.45, moveFactor)
+        : 0;
+    const lift =
+      state === 'move' || state === 'hunt'
+        ? Math.max(0, Math.cos(legPhase)) * 7.5 * s * Math.max(0.45, moveFactor)
+        : 0;
+    const lungeSwipe =
+      isFore && !isFar && state === 'hunt' && strike > 0.25 ? strike * 10 * s : 0;
+
+    const restBiasX = isFore ? (isFar ? 9.5 : 3.5) : isFar ? 5.5 : -4.0;
+    const foot = {
+      x: root.x + f * (restBiasX * s + swing + lungeSwipe),
+      y: floorLocalY - 1 * rs - lift - lungeSwipe * 0.4,
+    };
+
+    const uLen = (isFore ? 15.5 : 14.32) * s;
+    const lLen = (isFore ? 18.2 : 14.53) * s;
+    const bendSign = isFore ? (facingLeft ? -1 : 1) : facingLeft ? 1 : -1;
+    const joint = solveIkCanvas(root, foot, uLen, lLen, bendSign);
+
+    const shade = isFar ? 0.6 : 1.0;
+    const uImg = getTintedModularSprite(isFore ? parts.foreUpper : parts.hindUpper, shade);
+    const lImg = getTintedModularSprite(isFore ? parts.foreLower : parts.hindLower, shade);
+
+    const uAx = isFore ? 0.5417 : 0.3797;
+    const uAy = isFore ? 0.8182 : 0.7525;
+    const uRest = (isFore ? -90.0 : -65.22) * DEG2RAD;
+    const lAx = isFore ? 0.2228 : 0.5586;
+    const lAy = isFore ? 0.8481 : 0.8694;
+    const lRest = (isFore ? -37.18 : -86.05) * DEG2RAD;
+
+    const placeBone = (
+      img: HTMLCanvasElement,
+      a: { x: number; y: number },
+      b: { x: number; y: number },
+      ax: number,
+      ay: number,
+      restRwRad: number,
+    ) => {
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const restCanvasRad = -restRwRad;
+      const rot = facingLeft ? ang - (Math.PI - restCanvasRad) : ang - restCanvasRad;
+      drawOriented(img, a.x, a.y, ax, ay, rot, facingLeft ? -1 : 1, 1);
+    };
+
+    placeBone(uImg, root, joint, uAx, uAy, uRest);
+    placeBone(lImg, joint, foot, lAx, lAy, lRest);
+  };
+
+  // === EXACT BACK -> FRONT LAYER ORDER (Matching KyuubiGraphics.cs!) ===
+  // 1. Back 5 atmospheric tails
+  for (const ts of tailSpecs) {
+    if (ts.isBack) drawSingleModularTail(ts);
+  }
+
+  // 2. Far legs (Hind -> Fore)
+  drawModular2BoneLimb(false, true, gaitPhase);
+  drawModular2BoneLimb(true, true, gaitPhase + Math.PI);
+
+  // 3. Front 4 bright tails
+  for (const ts of tailSpecs) {
+    if (!ts.isBack) drawSingleModularTail(ts);
+  }
+
+  // 4. 3 Seamless Feathered Torso Slices (Body2 Rump -> Body1 Mid -> Body0 Shoulders)
+  const bAx = [0.4579, 0.4881, 0.5297];
+  const bAy = [0.4855, 0.5103, 0.4494];
+  const bRest = [16.32, 2.14, -13.46];
+  const bPairs: Array<[{ x: number; y: number }, { x: number; y: number }]> = [
+    [rump, mid],
+    [mid, shld],
+    [shld, neck],
+  ];
+  for (let i = 0; i < Math.min(3, parts.bodySegments.length); i++) {
+    const [pa, pb] = bPairs[i];
+    const mx = (pa.x + pb.x) * 0.5;
+    const my = (pa.y + pb.y) * 0.5;
+    const dx = pb.x - pa.x;
+    const dy = pb.y - pa.y;
+    const flipY = dx < 0;
+    const ang = Math.atan2(dy, dx);
+    const restRad = bRest[i] * DEG2RAD;
+    const rot = flipY ? ang - restRad : ang + restRad;
+    drawOriented(parts.bodySegments[i], mx, my, bAx[i], bAy[i], rot, 1, flipY ? -1 : 1);
+  }
+
+  // 5. Lush Neck/Shoulder Mane
+  if (parts.mane) {
+    const mx = lerp(shld.x, neck.x, 0.72);
+    const my = lerp(shld.y, neck.y, 0.72);
+    const dx = head.x - shld.x;
+    const dy = head.y - shld.y;
+    const flipY = dx < 0;
+    drawOriented(parts.mane, mx, my, 0.5, 0.48, Math.atan2(dy, dx), 1, flipY ? -1 : 1);
+  }
+
+  // 6. Near legs (Hind -> Fore)
+  drawModular2BoneLimb(false, false, gaitPhase + Math.PI);
+  drawModular2BoneLimb(true, false, gaitPhase);
+
+  // 7. Eye-Locked Head (Closed vs Wide Open Roaring)
+  const jawOpen =
+    (project.fisobsCreature.combat?.enabled !== false &&
+      rig.jawSnapOnHunt &&
+      state === 'hunt' &&
+      Math.sin(sim.lungePhase) > -0.3) ||
+    cursor.clickPulse > 0.1;
+  const headImg = jawOpen ? parts.headOpen : parts.headClosed;
+  const hAx = jawOpen ? 0.3898 : 0.3105;
+  const hAy = jawOpen ? 0.3247 : 0.3160;
+
+  let lookDx = f * 1.0;
+  let lookDy = state === 'stunned' ? 0.25 : state === 'hunt' ? -0.14 : 0.05;
+  if (options.followCursor && cursor.active && state !== 'stunned') {
+    const hWorldX = head.x - bufOffX;
+    const hWorldY = head.y - bufOffY;
+    const cdx = (cursor.x - hWorldX) * f;
+    const cdy = cursor.y - hWorldY;
+    if (cdx > -20) {
+      const pitch = clamp(Math.atan2(cdy, Math.max(20, cdx)), -0.45, 0.45);
+      lookDx = f * Math.cos(pitch);
+      lookDy = Math.sin(pitch);
+    }
+  }
+  const headAng = Math.atan2(lookDy, lookDx);
+  drawOriented(headImg, head.x, head.y, hAx, hAy, headAng, 1, facingLeft ? -1 : 1);
+
+  finalizeModularPixelBuffer(
+    actCtx,
+    ACTOR_BUF_W,
+    ACTOR_BUF_H,
+    hexToRgb(roomColors.black),
+    hexToRgb(roomColors.fog),
+    0.04 + options.darkness * 0.28,
+  );
+
+  targetCtx.imageSmoothingEnabled = false;
+  targetCtx.drawImage(actorBufferCanvas, centerWorldX - ACTOR_BUF_CX, centerWorldY - ACTOR_BUF_CY);
+
+  const chunkLookup = new Map(project.anatomy.bodyChunks.map((c) => [c.id, c]));
+  const mapChunk = (id: string, pt: { x: number; y: number }, fallbackR: number): WorldChunkPos => {
+    const c = chunkLookup.get(id) ?? project.anatomy.bodyChunks[0];
+    return {
+      chunk: c,
+      x: pt.x - bufOffX,
+      y: pt.y - bufOffY,
+      radius: (c?.radius ?? fallbackR) * rs,
+    };
+  };
+  return [
+    mapChunk('head', head, 13.5),
+    mapChunk('neck', neck, 14.5),
+    mapChunk('shoulders', shld, 15.5),
+    mapChunk('mid-back', mid, 13.5),
+    mapChunk('rump', rump, 13.5),
+  ];
+}
+
 function renderChalkjawModularToMain(
   targetCtx: CanvasRenderingContext2D,
   project: CreatureProject,
@@ -3646,9 +4225,22 @@ export function renderInGameFrame(
       ctx.restore();
     }
 
-    // Active Custom Creature (bespoke modular sprite rig for Chalkjaw, or quantized procedural pixel sprite)
-    const chalkjawParts = resolveChalkjawParts(project);
-    hitboxChunks = chalkjawParts
+    // Active Custom Creature (generic multi-tail modular beast rig -> Chalkjaw Skullcrawler rig -> procedural pixel sprite)
+    const modularBeastParts = resolveModularBeastParts(project);
+    const chalkjawParts = modularBeastParts ? null : resolveChalkjawParts(project);
+    hitboxChunks = modularBeastParts
+      ? renderModularBeastToMain(
+          ctx,
+          project,
+          modularBeastParts,
+          sim,
+          bounds.floorY,
+          roomColors,
+          options,
+          cursor,
+          emissiveDots,
+        )
+      : chalkjawParts
       ? renderChalkjawModularToMain(
           ctx,
           project,
